@@ -8,7 +8,6 @@
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-
     gtag('config', 'G-20P5R1D9R0');
   </script>
 
@@ -36,11 +35,23 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
     <link rel="stylesheet" href="style.css" />
 
-    <!-- Auth gate + guest-mode rules + cover banners -->
+    <!-- Auth gate + guest-mode rules + cover banners + gallery -->
     <style id="authGateStyle">
       html, body { background: #ffffff; }
       body { opacity: 0; }
       body.auth-ready { opacity: 1; transition: opacity .2s ease; }
+
+      /* --- TOP BAR LAYOUT FIX --- */
+      .top-bar .inner {
+          display: flex !important;
+          align-items: center !important;
+          justify-content: space-between !important;
+      }
+      .top-bar .user-actions {
+          display: flex !important;
+          align-items: center !important;
+          gap: 12px !important;
+      }
 
       #authLoadingOverlay {
         position: fixed; inset: 0; background: #ffffff;
@@ -61,9 +72,7 @@
       }
       @keyframes authSpin { to { transform: rotate(360deg); } }
 
-      /* ============================================================
-         MAIN COVER BANNER (top of main content)
-         ============================================================ */
+      /* MAIN COVER BANNER */
       .cover-banner {
         position: relative;
         width: 100%;
@@ -139,57 +148,32 @@
         .cover-banner-overlay p { font-size: 0.78rem; }
       }
 
-      /* ============================================================
-         GUEST MODE — show only Announcements, University vs UoT, About
-         ============================================================ */
-
-      body.is-guest #home,
+      /* GUEST MODE */
       body.is-guest #directory,
-      body.is-guest #whatCanIStudy,
-      body.is-guest #finder,
-      body.is-guest #aps-calculator,
-      body.is-guest #resources,
-      body.is-guest #student-services {
+      body.is-guest #nsfas {
         display: none !important;
       }
 
       body.is-guest .guest-hide { display: none !important; }
       body.is-signed-in .guest-only { display: none !important; }
 
-      body.is-guest .left-sidebar .nav-item[data-section="home"],
       body.is-guest .left-sidebar .nav-item[data-section="directory"],
-      body.is-guest .left-sidebar .nav-item[data-section="whatCanIStudy"],
-      body.is-guest .left-sidebar .nav-item[data-section="finder"],
-      body.is-guest .left-sidebar .nav-item[data-section="aps-calculator"],
-      body.is-guest .left-sidebar .nav-item[data-section="resources"],
-      body.is-guest .left-sidebar .nav-item[data-section="student-services"] {
+      body.is-guest .left-sidebar .nav-item[data-section="nsfas"] {
         display: none !important;
       }
 
-      body.is-guest .mobile-nav-item[data-target="home"],
-      body.is-guest .mobile-nav-item[data-target="directory"],
-      body.is-guest .mobile-nav-item[data-target="whatCanIStudy"],
-      body.is-guest .mobile-nav-item[data-target="aps-calculator"] {
+      body.is-guest .mobile-nav-item[data-target="directory"] {
         display: none !important;
       }
 
-      body.is-guest .mobile-drawer-item[data-target="home"],
       body.is-guest .mobile-drawer-item[data-target="directory"],
-      body.is-guest .mobile-drawer-item[data-target="whatCanIStudy"],
-      body.is-guest .mobile-drawer-item[data-target="finder"],
-      body.is-guest .mobile-drawer-item[data-target="aps-calculator"],
-      body.is-guest .mobile-drawer-item[data-target="resources"],
-      body.is-guest .mobile-drawer-item[data-target="student-services"] {
+      body.is-guest .mobile-drawer-item[data-target="nsfas"] {
         display: none !important;
       }
 
       body.is-guest .top-bar .search-box { display: none !important; }
 
-      /* ============================================================
-         GUEST WELCOME BANNER
-         Same treatment as the main cover banner — image as the
-         background, text + button overlaid on top with a dark gradient.
-         ============================================================ */
+      /* GUEST WELCOME BANNER */
       .guest-welcome {
         position: relative;
         width: 100%;
@@ -333,37 +317,73 @@
         padding: 10px 16px;
         font-size: 0.82rem;
       }
+
+      /* ============================================================
+         CAMPUS GALLERY
+         ============================================================ */
+      .campus-gallery {
+          display: grid;
+          grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+          gap: 14px;
+          max-height: 60vh;
+          overflow-y: auto;
+          padding-right: 4px;
+      }
+
+      .campus-gallery img {
+          width: 100%;
+          height: 200px;
+          object-fit: cover;
+          border-radius: 8px;
+          border: 1px solid var(--gray-200);
+          cursor: pointer;
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .campus-gallery img:hover {
+          transform: scale(1.02);
+          box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      }
+
+      @media (max-width: 600px) {
+          .campus-gallery {
+              grid-template-columns: 1fr;
+              max-height: 50vh;
+          }
+          .campus-gallery img {
+              height: auto;
+              max-height: 250px;
+          }
+      }
     </style>
+
+    <!-- Inline script to fix image paths immediately -->
+    <script>
+        // This ensures images load correctly regardless of the current URL hash
+        window.APP_BASE_URL = window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/');
+    </script>
 </head>
 <body>
-    <!-- Auth loading overlay — removed by student-auth-bridge.js once auth resolves -->
     <div id="authLoadingOverlay" role="status" aria-live="polite">
         <div class="spinner"></div>
         <div>Loading…</div>
     </div>
 
     <div class="app-wrapper">
-
         <!-- TOP BAR -->
         <header class="top-bar">
             <div class="inner">
                 <a href="#" class="logo">
                     <span>MyTertiary <span class="flag-sa">ZA</span></span>
                 </a>
-                <div class="search-box">
+                <div class="search-box" style="position: relative;">
                     <i class="fas fa-search"></i>
-                    <input type="search" id="topSearch" placeholder="Search..." aria-label="Search">
+                    <input type="search" id="topSearch" placeholder="Search universities..." aria-label="Search" autocomplete="off">
+                    <!-- Autocomplete Dropdown -->
+                    <div id="searchAutocomplete" style="display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0; background: #fff; border: 1px solid var(--border); border-radius: var(--radius-md); box-shadow: var(--shadow-lg); z-index: 100; max-height: 300px; overflow-y: auto;"></div>
                 </div>
                 <div class="user-actions">
-                    <button class="icon-btn" id="dashboardIconBtn" aria-label="Dashboard">
-                        <i class="fas fa-gauge-high"></i>
-                    </button>
-                    <a href="student-login.html" class="icon-btn" id="studentAuthBtn" aria-label="Sign in" title="Sign in">
-                        <i class="fas fa-user"></i>
-                    </a>
-                    <span class="avatar" title="Admin " id="topBarAvatar">
-                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' fill='%23dbeafe'/%3E%3Ctext x='50%25' y='50%25' dominant-baseline='central' text-anchor='middle' font-family='Arial' font-size='16' font-weight='bold' fill='%231d4ed8'%3E👤%3C/text%3E%3C/svg%3E" alt="Admin" style="width:100%;height:100%;object-fit:cover;display:block;">
-                        <span class="avatar-fallback" style="display:none;"><i class="fas fa-user-shield"></i></span>
+                    
                     </span>
                 </div>
             </div>
@@ -371,36 +391,18 @@
 
         <!-- BODY -->
         <div class="body-layout">
-
-            <!-- LEFT SIDEBAR -->
+            <!-- LEFT SIDEBAR (Sticky) -->
             <nav class="left-sidebar" id="leftSidebar">
                 <div class="nav-label">Navigation</div>
-                <a href="#home" class="nav-item active" data-section="home"><i class="fas fa-home"></i> Home</a>
-                <a href="#directory" class="nav-item" data-section="directory"><i class="fas fa-university"></i> Universities</a>
-                <a href="#whatCanIStudy" class="nav-item" data-section="whatCanIStudy"><i class="fas fa-graduation-cap"></i> Study Fields</a>
-                <a href="#finder" class="nav-item" data-section="finder"><i class="fas fa-compass"></i> Finder</a>
-                <a href="#aps-calculator" class="nav-item" data-section="aps-calculator"><i class="fas fa-calculator"></i> APS Calculator</a>
+                <a href="#directory" class="nav-item active" data-section="directory"><i class="fas fa-university"></i> Universities</a>
                 <a href="#choose-path" class="nav-item" data-section="choose-path"><i class="fas fa-arrows-split-up-and-left"></i> University vs UoT</a>
-                <a href="#resources" class="nav-item" data-section="resources"><i class="fas fa-book-open"></i> Resources</a>
-                <a href="#student-services" class="nav-item" data-section="student-services"><i class="fas fa-headset"></i> Student Services</a>
+                <a href="#nsfas" class="nav-item" data-section="nsfas"><i class="fas fa-hand-holding-dollar"></i> NSFAS & Matric</a>
                 <a href="#about" class="nav-item" data-section="about"><i class="fas fa-info-circle"></i> About</a>
-
-                <div class="nav-divider guest-hide"></div>
-                <div class="nav-label guest-hide">Shortcuts</div>
-                <div class="shortcuts guest-hide">
-                    <div class="shortcut-item" id="dashboardSidebarLink"><i class="fas fa-gauge-high"></i> Dashboard</div>
-                    <div class="shortcut-item" id="compareSidebarLink">
-                        <i class="fas fa-arrow-right-arrow-left"></i> Compare
-                        <span class="compare-badge" id="compareBadge">0</span>
-                    </div>
-                    <div class="shortcut-item" id="myApplicationsLink"><i class="fas fa-file-alt"></i> My Applications</div>
-                </div>
             </nav>
 
             <!-- MAIN CONTENT -->
             <main class="main-content">
-
-                <!-- COVER BANNER (visible to everyone) -->
+                <!-- COVER BANNER -->
                 <section class="cover-banner" aria-label="MyTertiary ZA cover image">
                     <img src="webcov.jpeg" alt="MyTertiary ZA — Your University Journey Starts Here" loading="eager" />
                     <div class="cover-banner-overlay">
@@ -412,8 +414,7 @@
                     </div>
                 </section>
 
-                <!-- Guest welcome banner — same overlay style as webcov.jpeg -->
-                <!-- Image = background, text + button sit ON TOP of the picture -->
+                <!-- Guest welcome banner -->
                 <section class="guest-welcome guest-only" aria-label="Welcome to MyTertiary ZA">
                     <img src="webcov2.jpeg" alt="Welcome to MyTertiary ZA" loading="lazy" />
                     <div class="guest-welcome-overlay">
@@ -421,38 +422,9 @@
                             <i class="fas fa-user-plus"></i> Free Student Account
                         </span>
                         <h2>Welcome to MyTertiary ZA</h2>
-                        <p>Sign in or create a free account to unlock the university directory, APS calculator, study fields, saved favourites, and application tracking.</p>
+                        <p>Sign in or create a free account to unlock the university directory, saved favourites, and application tracking.</p>
                         <a href="student-login.html" class="btn btn-apply">Sign In / Register</a>
                     </div>
-                </section>
-
-                <!-- LIVE ANNOUNCEMENTS (Firestore-driven featured banner) -->
-                <div id="announcementsBar"></div>
-                <div id="importantNoticeBar" class="notice" style="display:none;"></div>
-
-                <!-- HOME -->
-                <section id="home" class="feed-card">
-                    <div class="card-header">
-                       
-                        
-                    </div>
-                    <div style="margin-bottom:16px;">
-                        <div style="display:inline-flex;align-items:center;gap:6px;background:var(--gold-light);padding:4px 12px;border-radius:30px;font-size:0.75rem;font-weight:700;color:var(--gray-700);">
-                            <i class="fas fa-location-dot" style="color:var(--gold);"></i> 26 Universities · 9 Provinces · 100+ Programmes
-                        </div>
-                       
-                        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;">
-                            <a href="#directory" class="btn btn-apply" id="exploreUniBtn"><i class="fas fa-university"></i> Explore Universities</a>
-                            <a href="#whatCanIStudy" class="btn btn-details"><i class="fas fa-graduation-cap"></i> What Can I Study?</a>
-                            <a href="#choose-path" class="btn btn-details"><i class="fas fa-arrows-split-up-and-left"></i> University vs UoT</a>
-                        </div>
-                    </div>
-                    <div class="carousel-wrapper">
-                        <div class="carousel-track" id="carouselTrack"></div>
-                        <button class="carousel-btn prev" id="carouselPrev"><i class="fas fa-chevron-left"></i></button>
-                        <button class="carousel-btn next" id="carouselNext"><i class="fas fa-chevron-right"></i></button>
-                    </div>
-                    <div class="carousel-dots" id="carouselDots"></div>
                 </section>
 
                 <!-- DIRECTORY -->
@@ -494,75 +466,6 @@
                     </div>
                 </section>
 
-                <!-- WHAT CAN I STUDY -->
-                <section id="whatCanIStudy" class="feed-card">
-                    <div class="card-header">
-                        <div class="icon"><i class="fas fa-graduation-cap"></i></div>
-                        <div>
-                            <h2>What Can I Study?</h2>
-                            <p>Explore study fields, qualifications and careers.</p>
-                        </div>
-                    </div>
-                    <div class="study-field-tabs-wrapper" id="studyTabsWrapper">
-                        <button class="study-field-arrow left" id="studyArrowLeft"><i class="fas fa-chevron-left"></i></button>
-                        <div class="study-field-tabs-track" id="studyTabsTrack"></div>
-                        <button class="study-field-arrow right" id="studyArrowRight"><i class="fas fa-chevron-right"></i></button>
-                    </div>
-                    <div id="studyFieldContent"></div>
-                </section>
-
-                <!-- FINDER -->
-                <section id="finder" class="feed-card">
-                    <div class="card-header">
-                        <div class="icon"><i class="fas fa-compass"></i></div>
-                        <div>
-                            <h2>Find What You Can Study</h2>
-                            <p>Answer a few questions to discover study fields.</p>
-                        </div>
-                    </div>
-                    <div class="finder-steps" id="finderSteps"></div>
-                    <div class="finder-results" id="finderResults">
-                        <div class="result-hint"><i class="fas fa-lightbulb"></i> Select your interests above.</div>
-                    </div>
-                </section>
-
-                <!-- APS CALCULATOR -->
-                <section id="aps-calculator" class="feed-card">
-                    <div class="card-header">
-                        <div class="icon"><i class="fas fa-calculator"></i></div>
-                        <div>
-                            <h2>APS Calculator</h2>
-                            <p>Enter your subjects (max 7, LO fixed) and percentages.</p>
-                        </div>
-                    </div>
-                    <div id="apsForm">
-                        <div id="subjectEntries"></div>
-                        <button class="add-subject-btn" id="addSubjectBtn"><i class="fas fa-plus"></i> Add Subject</button>
-                        <div style="color:var(--gray-500);font-size:0.75rem;margin-top:6px;">Maximum 7 subjects (including LO).</div>
-                        <div class="aps-controls">
-                            <label><input type="checkbox" id="excludeLO" checked /> Exclude Life Orientation</label>
-                            <button class="btn btn-apply" id="calculateApsBtn"><i class="fas fa-calculator"></i> Calculate APS</button>
-                            <button class="btn btn-details" id="resetApsBtn"><i class="fas fa-undo"></i> Reset</button>
-                        </div>
-                        <div class="aps-result" id="apsResult" style="display:none;">
-                            <div><span class="score" id="apsScore">0</span> <span class="subjects-used" id="apsSubjectsUsed"></span></div>
-                            <div class="guidance" id="apsGuidance"></div>
-                        </div>
-                        <div class="aps-guide-note">
-                            <h4><i class="fas fa-info-circle"></i> General APS Guide (Typical Ranges)</h4>
-                            <div class="guide-grid">
-                                <span class="label">Higher Certificate</span><span class="value">15–20+</span>
-                                <span class="label">Diploma</span><span class="value">18–24+</span>
-                                <span class="label">General Bachelor's</span><span class="value">22–30+</span>
-                                <span class="label">Competitive Bachelor's</span><span class="value">28–36+</span>
-                                <span class="label">Medicine</span><span class="value">36–42+</span>
-                                <span class="label">Engineering</span><span class="value">30–38+</span>
-                            </div>
-                            <p style="font-size:0.7rem;color:var(--gray-500);margin-top:6px;"><i class="fas fa-triangle-exclamation"></i> Guidelines only. Verify with each university.</p>
-                        </div>
-                    </div>
-                </section>
-
                 <!-- UNIVERSITY vs UoT -->
                 <section id="choose-path" class="feed-card">
                     <div class="card-header">
@@ -585,62 +488,52 @@
                         </table>
                     </div>
                     <div class="info-box" style="background:var(--gold-light);border-left:4px solid var(--gold);"><i class="fas fa-lightbulb" style="color:var(--gold);"></i> Neither is "better" – it depends on your goals.</div>
-
-                    <div style="margin-top:20px;">
-                        <h4 style="font-weight:700;font-size:1rem;"><i class="fas fa-clipboard-check"></i> Decision Checklist</h4>
-                        <p style="font-size:0.8rem;color:var(--gray-500);">Click each item to mark it as checked.</p>
-                        <div id="decision-checklist"></div>
-                        <button class="btn btn-details" id="reset-checklist" style="margin-top:8px;font-size:0.7rem;padding:4px 12px;"><i class="fas fa-undo"></i> Reset Checklist</button>
-                    </div>
-
-                    <div class="decision-grid">
-                        <div style="background:var(--gray-50);padding:14px;border-radius:8px;">
-                            <h5 style="font-weight:700;"><i class="fas fa-university" style="color:var(--gold-dark);"></i> Choose University if:</h5>
-                            <ul style="list-style:none;padding:0;font-size:0.8rem;">
-                                <li><i class="fas fa-check" style="color:var(--gold-dark);"></i> You enjoy theory and research</li>
-                                <li><i class="fas fa-check" style="color:var(--gold-dark);"></i> You want a professional career</li>
-                                <li><i class="fas fa-check" style="color:var(--gold-dark);"></i> You plan postgraduate study</li>
-                            </ul>
-                        </div>
-                        <div style="background:var(--gray-50);padding:14px;border-radius:8px;">
-                            <h5 style="font-weight:700;"><i class="fas fa-laptop-code" style="color:var(--gold-dark);"></i> Consider UoT if:</h5>
-                            <ul style="list-style:none;padding:0;font-size:0.8rem;">
-                                <li><i class="fas fa-check" style="color:var(--gold-dark);"></i> You enjoy practical learning</li>
-                                <li><i class="fas fa-check" style="color:var(--gold-dark);"></i> You want hands-on skills</li>
-                                <li><i class="fas fa-check" style="color:var(--gold-dark);"></i> You prefer applied technology</li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="notice"><i class="fas fa-shield-halved"></i> Always verify the latest information directly with the institution.</div>
+                    <div class="notice" style="margin-top: 16px;"><i class="fas fa-shield-halved"></i> Always verify the latest information directly with the institution.</div>
                 </section>
 
-                <!-- RESOURCES -->
-                <section id="resources" class="feed-card">
-                    <div class="card-header">
-                        <div class="icon"><i class="fas fa-book-open"></i></div>
-                        <div>
-                            <h2>Student Resources</h2>
-                            <p>Guides and information to help you navigate.</p>
-                        </div>
-                    </div>
-                    <div class="resource-grid" id="resourceGrid"></div>
-                </section>
-
-                <!-- STUDENT SERVICES -->
-                <section id="student-services" class="feed-card">
-                    <div class="card-header">
-                        <div class="icon"><i class="fas fa-headset"></i></div>
-                        <div>
-                            <h2>🎓 Student Services</h2>
-                            <p>Quick access to important services and resources for South African students.</p>
-                        </div>
+                <!-- NSFAS & MATRIC SECTION (with Background Image) -->
+                <section id="nsfas" class="feed-card" style="position: relative; overflow: hidden; padding: 0; border: none;">
+                    <!-- Background Image & Overlay -->
+                    <div style="position: absolute; inset: 0; z-index: 0;">
+                        <img src="mat.jpeg" alt="NSFAS and Matric Background" style="width: 100%; height: 100%; object-fit: cover;">
+                        <div style="position: absolute; inset: 0; background: linear-gradient(to right, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.7) 100%);"></div>
                     </div>
 
-                    <div class="services-grid" id="servicesGrid"></div>
+                    <!-- Content (z-index 1 to sit above the background) -->
+                    <div style="position: relative; z-index: 1; padding: 32px;">
+                        <div class="card-header" style="margin-bottom: 24px;">
+                            <div class="icon" style="background: #ecfdf5; color: #10b981;"><i class="fas fa-hand-holding-dollar"></i></div>
+                            <div>
+                                <h2 style="color: #ffffff;">NSFAS & Matric Results</h2>
+                                <p style="color: #cbd5e1;">Official links for funding applications and exam results.</p>
+                            </div>
+                        </div>
 
-                    <div class="notice services-notice">
-                        <i class="fas fa-link"></i>
-                        MyTertiary ZA provides quick access to useful student resources. External links will redirect you to their respective official websites.
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <!-- NSFAS Card -->
+                            <div style="background: rgba(255, 255, 255, 0.95); padding: 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg);">
+                                <h4 style="margin-bottom: 12px; color: var(--navy);"><i class="fas fa-graduation-cap" style="color: var(--primary);"></i> NSFAS Funding</h4>
+                                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+                                    Apply for free online. The application window usually runs from <strong>18 September to 31 October</strong>. 
+                                    Household income must be <strong>R350,000 or less</strong> (or R600,000 for persons with disabilities).
+                                </p>
+                                <a href="https://www.nsfas.org.za" target="_blank" rel="noopener noreferrer" class="btn btn-apply" style="width: 100%;">
+                                    <i class="fas fa-external-link-alt"></i> Apply on NSFAS Portal
+                                </a>
+                            </div>
+
+                            <!-- Matric Results Card -->
+                            <div style="background: rgba(255, 255, 255, 0.95); padding: 24px; border-radius: var(--radius-md); box-shadow: var(--shadow-lg);">
+                                <h4 style="margin-bottom: 12px; color: var(--navy);"><i class="fas fa-file-alt" style="color: var(--primary);"></i> Matric Results</h4>
+                                <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+                                    Results are released by the Department of Basic Education. You will need your <strong>examination number</strong> to check online. 
+                                    You can also collect your statement at your school.
+                                </p>
+                                <a href="https://www.education.gov.za" target="_blank" rel="noopener noreferrer" class="btn btn-apply" style="width: 100%; background: var(--primary-dark);">
+                                    <i class="fas fa-external-link-alt"></i> Check on DBE Website
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </section>
 
@@ -665,8 +558,6 @@
                     <h4><i class="fas fa-chart-simple"></i> Quick Stats</h4>
                     <div class="stat-item"><span class="label"><i class="fas fa-university"></i> Universities</span><span class="value">26</span></div>
                     <div class="stat-item"><span class="label"><i class="fas fa-map"></i> Provinces</span><span class="value">9</span></div>
-                    <div class="stat-item"><span class="label"><i class="fas fa-graduation-cap"></i> Study Fields</span><span class="value">10</span></div>
-                    <div class="stat-item"><span class="label"><i class="fas fa-certificate"></i> Qualifications</span><span class="value">200+</span></div>
                 </div>
                 <div class="widget">
                     <h4><i class="fas fa-lightbulb"></i> Quick Tip</h4>
@@ -676,9 +567,6 @@
                     <h4><i class="fas fa-arrow-right"></i> Jump to</h4>
                     <div style="display:flex;flex-direction:column;gap:4px;">
                         <a href="#directory" style="padding:4px 0;color:var(--gray-700);text-decoration:none;font-size:0.8rem;"><i class="fas fa-university"></i> Universities</a>
-                        <a href="#whatCanIStudy" style="padding:4px 0;color:var(--gray-700);text-decoration:none;font-size:0.8rem;"><i class="fas fa-graduation-cap"></i> Study Fields</a>
-                        <a href="#aps-calculator" style="padding:4px 0;color:var(--gray-700);text-decoration:none;font-size:0.8rem;"><i class="fas fa-calculator"></i> APS Calculator</a>
-                        <a href="#student-services" style="padding:4px 0;color:var(--gray-700);text-decoration:none;font-size:0.8rem;"><i class="fas fa-headset"></i> Student Services</a>
                     </div>
                 </div>
             </aside>
@@ -693,13 +581,9 @@
                     <span style="font-style:italic;color:var(--gold-dark);font-weight:700;">Your University Journey Starts Here!</span>
                 </div>
                 <div class="footer-links">
-                    <a href="#home"><i class="fas fa-home"></i> Home</a>
                     <a href="#directory"><i class="fas fa-university"></i> Universities</a>
-                    <a href="#whatCanIStudy"><i class="fas fa-graduation-cap"></i> Study Fields</a>
                     <a href="#choose-path"><i class="fas fa-arrows-split-up-and-left"></i> vs UoT</a>
-                    <a href="#aps-calculator"><i class="fas fa-calculator"></i> APS</a>
-                    <a href="#resources"><i class="fas fa-book-open"></i> Resources</a>
-                    <a href="#student-services"><i class="fas fa-headset"></i> Student Services</a>
+                    <a href="#nsfas"><i class="fas fa-hand-holding-dollar"></i> NSFAS</a>
                     <a href="#about"><i class="fas fa-info-circle"></i> About</a>
                 </div>
             </div>
@@ -713,26 +597,13 @@
                 <a href="#" id="developerLink" style="color:var(--gold-dark);font-weight:600;text-decoration:none;cursor:pointer;">Siaga Mulalo</a>
             </div>
         </footer>
-
     </div>
 
     <!-- MOBILE BOTTOM NAVIGATION -->
     <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile navigation">
-        <button class="mobile-nav-item active" data-target="home" type="button" aria-label="Go to Home">
-            <i class="fas fa-home"></i>
-            <span>Home</span>
-        </button>
-        <button class="mobile-nav-item" data-target="directory" type="button" aria-label="Go to Universities">
+        <button class="mobile-nav-item active" data-target="directory" type="button" aria-label="Go to Universities">
             <i class="fas fa-university"></i>
             <span>Universities</span>
-        </button>
-        <button class="mobile-nav-item" data-target="whatCanIStudy" type="button" aria-label="Go to Study Fields">
-            <i class="fas fa-graduation-cap"></i>
-            <span>Study</span>
-        </button>
-        <button class="mobile-nav-item" data-target="aps-calculator" type="button" aria-label="Go to APS Calculator">
-            <i class="fas fa-calculator"></i>
-            <span>APS</span>
         </button>
         <a href="student-login.html" class="mobile-nav-item guest-only" id="mobileSignInBtn" aria-label="Sign In">
             <i class="fas fa-user"></i>
@@ -754,109 +625,46 @@
             </button>
         </div>
         <nav class="mobile-drawer-nav" aria-label="Full navigation">
-            <button class="mobile-drawer-item" data-target="home" type="button"><i class="fas fa-home"></i> Home</button>
             <button class="mobile-drawer-item" data-target="directory" type="button"><i class="fas fa-university"></i> Universities</button>
-            <button class="mobile-drawer-item" data-target="whatCanIStudy" type="button"><i class="fas fa-graduation-cap"></i> Study Fields</button>
-            <button class="mobile-drawer-item" data-target="finder" type="button"><i class="fas fa-compass"></i> Finder</button>
-            <button class="mobile-drawer-item" data-target="aps-calculator" type="button"><i class="fas fa-calculator"></i> APS Calculator</button>
             <button class="mobile-drawer-item" data-target="choose-path" type="button"><i class="fas fa-arrows-split-up-and-left"></i> University vs UoT</button>
-            <button class="mobile-drawer-item" data-target="resources" type="button"><i class="fas fa-book-open"></i> Resources</button>
-            <button class="mobile-drawer-item" data-target="student-services" type="button"><i class="fas fa-headset"></i> Student Services</button>
+            <button class="mobile-drawer-item" data-target="nsfas" type="button"><i class="fas fa-hand-holding-dollar"></i> NSFAS & Matric</button>
             <button class="mobile-drawer-item" data-target="about" type="button"><i class="fas fa-info-circle"></i> About</button>
         </nav>
-        <div class="mobile-drawer-divider guest-hide"></div>
-        <div class="mobile-drawer-shortcuts guest-hide">
-            <button class="mobile-drawer-item" id="mobileDashboardBtn" type="button">
-                <i class="fas fa-gauge-high"></i> Dashboard
-            </button>
-            <button class="mobile-drawer-item" id="mobileCompareBtn" type="button">
-                <i class="fas fa-arrow-right-arrow-left"></i> Compare Universities
-                <span class="compare-badge" id="mobileCompareBadge">0</span>
-            </button>
-        </div>
     </aside>
 
     <button class="floating-home-btn" id="floatingHomeBtn" aria-label="Back to top">
-        <i class="fas fa-home"></i>
+        <i class="fas fa-arrow-up"></i>
     </button>
 
-    <!-- SIGN-IN PROMPT MODAL (for gated actions when guest) -->
-    <div id="signInPromptModal" aria-hidden="true" role="dialog" aria-labelledby="signInPromptTitle">
-        <div class="signin-prompt-box">
-            <button class="signin-prompt-close" data-prompt-close aria-label="Close">
-                <i class="fas fa-times"></i>
-            </button>
-            <div class="signin-prompt-icon">
-                <i class="fas fa-user-lock"></i>
-            </div>
-            <h3 id="signInPromptTitle">Sign in to continue</h3>
-            <p>Create a free student account or sign in to save universities, compare options, and apply.</p>
-            <div class="signin-prompt-actions">
-                <button class="btn btn-details" data-prompt-close type="button">Not now</button>
-                <button class="btn btn-apply" data-prompt-signin type="button">Sign In / Register</button>
-            </div>
-        </div>
-    </div>
-
     <!-- MODALS -->
-    <div class="modal" id="detailModal" aria-hidden="true">
-        <div class="modal-box">
-            <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
-            <div id="modalContent"></div>
-        </div>
-    </div>
-
-    <div class="modal qual-modal" id="qualModal" aria-hidden="true">
-        <div class="modal-box">
-            <button class="modal-close" id="qualModalClose"><i class="fas fa-times"></i></button>
-            <div id="qualModalContent"></div>
-        </div>
-    </div>
-
-    <div class="modal" id="dashboardModal" aria-hidden="true">
-        <div class="modal-box">
-            <button class="modal-close" id="dashboardModalClose"><i class="fas fa-times"></i></button>
-            <h2><i class="fas fa-gauge-high" style="color:var(--gold-dark);"></i> Dashboard</h2>
-            <div id="dashboardModalContent"></div>
-        </div>
-    </div>
-
-    <div class="modal" id="compareModal" aria-hidden="true">
-        <div class="modal-box">
-            <button class="modal-close" id="compareModalClose"><i class="fas fa-times"></i></button>
-            <h2 style="text-align:left;"><i class="fas fa-arrow-right-arrow-left" style="color:var(--gold-dark);"></i> Compare Universities</h2>
-            <div id="compareModalContent"></div>
-        </div>
-    </div>
-
-    <!-- Developer Info Modal -->
-    <div class="modal" id="developerModal" aria-hidden="true">
-        <div class="modal-box" style="max-width:400px;">
-            <button class="modal-close" id="developerModalClose"><i class="fas fa-times"></i></button>
-            <h2 style="text-align:center;font-size:1.2rem;"><i class="fas fa-code" style="color:var(--gold-dark);"></i> Siaga Mulalo</h2>
-            <p style="text-align:center;color:var(--gray-600);margin:6px 0;">Designer &amp; Developer of MyTertiaryZA</p>
-            <div style="display:flex;justify-content:center;gap:16px;margin:16px 0;">
-                <a href="https://www.tiktok.com/@siagamulalo13?_r=1&_t=ZS-99WT25k6Pq9" target="_blank" rel="noopener noreferrer" style="background:var(--gray-100);padding:8px 16px;border-radius:30px;font-size:0.85rem;color:var(--gray-700);text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--gray-200);transition:var(--transition);">
-                    <i class="fab fa-tiktok" style="color:var(--gray-800);"></i> TikTok
-                </a>
-                <a href="https://www.linkedin.com/in/mulalo-siaga-14181b3a0?utm_source=share_via&utm_content=profile&utm_medium=member_ios" target="_blank" rel="noopener noreferrer" style="background:var(--gray-100);padding:8px 16px;border-radius:30px;font-size:0.85rem;color:var(--gray-700);text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--gray-200);transition:var(--transition);">
-                    <i class="fab fa-linkedin-in" style="color:#0a66c2;"></i> LinkedIn
-                </a>
+    <div class="modal" id="detailModal" aria-hidden="true"><div class="modal-box"><button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button><div id="modalContent"></div></div></div>
+    
+    <!-- CAMPUS GALLERY MODAL -->
+    <div class="modal" id="campusModal" aria-hidden="true">
+        <div class="modal-box" style="max-width:900px; padding-bottom:20px;">
+            <button class="modal-close" id="campusModalClose"><i class="fas fa-times"></i></button>
+            <h2 id="campusModalTitle" style="margin-bottom:16px;"><i class="fas fa-images" style="color:var(--gold-dark);"></i> Campus Gallery</h2>
+            
+            <div class="campus-gallery" id="campusGalleryGrid">
+                <!-- Images will be injected here by JS -->
             </div>
-            <div style="text-align:center;font-size:0.7rem;color:var(--gray-400);">Click the links above to connect</div>
-            <div style="margin-top:12px;text-align:center;">
-                <button class="btn btn-details" id="developerModalCancel" style="padding:6px 24px;">Close</button>
+            
+            <div id="campusEmptyState" style="display:none; text-align:center; padding: 30px; color: var(--gray-500);">
+                <i class="fas fa-camera" style="font-size: 3rem; color: var(--gray-300); margin-bottom: 12px;"></i>
+                <p>No campus photos uploaded yet.</p>
             </div>
         </div>
     </div>
 
-    <!-- FIREBASE (must load BEFORE script.js) -->
+    <div class="modal qual-modal" id="qualModal" aria-hidden="true"><div class="modal-box"><button class="modal-close" id="qualModalClose"><i class="fas fa-times"></i></button><div id="qualModalContent"></div></div></div>
+    <div class="modal" id="dashboardModal" aria-hidden="true"><div class="modal-box"><button class="modal-close" id="dashboardModalClose"><i class="fas fa-times"></i></button><h2><i class="fas fa-gauge-high" style="color:var(--gold-dark);"></i> Dashboard</h2><div id="dashboardModalContent"></div></div></div>
+    <div class="modal" id="developerModal" aria-hidden="true"><div class="modal-box" style="max-width:400px;"><button class="modal-close" id="developerModalClose"><i class="fas fa-times"></i></button><h2 style="text-align:center;font-size:1.2rem;"><i class="fas fa-code" style="color:var(--gold-dark);"></i> Siaga Mulalo</h2><p style="text-align:center;color:var(--gray-600);margin:6px 0;">Designer &amp; Developer of MyTertiaryZA</p><div style="display:flex;justify-content:center;gap:16px;margin:16px 0;"><a href="https://www.tiktok.com/@siagamulalo13?_r=1&_t=ZS-99WT25k6Pq9" target="_blank" rel="noopener noreferrer" style="background:var(--gray-100);padding:8px 16px;border-radius:30px;font-size:0.85rem;color:var(--gray-700);text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--gray-200);transition:var(--transition);"><i class="fab fa-tiktok" style="color:var(--gray-800);"></i> TikTok</a><a href="https://www.linkedin.com/in/mulalo-siaga-14181b3a0?utm_source=share_via&utm_content=profile&utm_medium=member_ios" target="_blank" rel="noopener noreferrer" style="background:var(--gray-100);padding:8px 16px;border-radius:30px;font-size:0.85rem;color:var(--gray-700);text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--gray-200);transition:var(--transition);"><i class="fab fa-linkedin-in" style="color:#0a66c2;"></i> LinkedIn</a></div><div style="margin-top:12px;text-align:center;"><button class="btn btn-details" id="developerModalCancel" style="padding:6px 24px;">Close</button></div></div></div>
+
+    <!-- SCRIPTS -->
     <script type="module" src="firebase-config.js"></script>
     <script type="module" src="data-layer.js"></script>
     <script type="module" src="student-auth-bridge.js"></script>
     <script type="module" src="apply-handler.js"></script>
-
     <script src="script.js"></script>
-
 </body>
 </html>
