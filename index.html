@@ -24,13 +24,11 @@
    MyTertiary ZA — Design Tokens (Black + Green only)
    ============================================================ */
 :root {
-  /* Brand — Green */
   --primary-green: #16A637;
   --green-bright: #22C55E;
   --deep-green: #095D40;
   --utility-green: #1B5D40;
 
-  /* BLACK surfaces */
   --black: #0A0A0A;
   --surface-1: #0F0F0F;
   --surface-2: #151515;
@@ -38,24 +36,20 @@
   --border-dark: #262626;
   --border-darker: #1C1C1C;
 
-  /* Text on black */
   --text-primary: #F5F5F5;
   --text-secondary: #A3A3A3;
   --text-muted: #737373;
 
-  /* Status */
   --success: #16A637;
   --whatsapp-green: #25D366;
   --warning: #F59E0B;
   --danger: #EF4444;
 
-  /* Shadows */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.55);
   --shadow-lg: 0 12px 28px rgb(0 0 0 / 0.65);
   --shadow-xl: 0 24px 60px rgb(0 0 0 / 0.75);
 
-  /* Radius */
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 18px;
@@ -79,6 +73,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 button, input, select, textarea { font-family: inherit; }
 h1, h2, h3, h4 { font-family: 'Merriweather', serif; color: #fff; }
@@ -458,7 +453,7 @@ img { max-width: 100%; display: block; }
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 22px;
+  margin-bottom: 18px;
   flex-wrap: wrap;
   gap: 14px;
 }
@@ -483,13 +478,83 @@ img { max-width: 100%; display: block; }
 .result-count { font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); }
 
 /* ============================================================
-   Institution Cards
+   HORIZONTAL CAROUSEL — Universities
    ============================================================ */
-.card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: 18px;
+.carousel-wrap {
+  position: relative;
 }
+
+.carousel-arrows {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.carousel-arrow {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  border: 1px solid var(--border-dark);
+  color: var(--text-primary);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  transition: var(--transition);
+}
+.carousel-arrow:hover:not(:disabled) {
+  background: var(--primary-green);
+  color: #000;
+  border-color: var(--primary-green);
+}
+.carousel-arrow:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* The horizontal scroller */
+.card-grid {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: nowrap;
+  gap: 18px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: 12px;
+  scrollbar-width: none;      /* Firefox */
+  -ms-overflow-style: none;   /* IE/Edge */
+}
+.card-grid::-webkit-scrollbar { display: none; }
+
+/* Fade edges so cut-off cards read as "more to the right" */
+.carousel-wrap::before,
+.carousel-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 12px;
+  width: 40px;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.carousel-wrap::before {
+  left: 0;
+  background: linear-gradient(to right, var(--surface-1) 0%, transparent 100%);
+}
+.carousel-wrap::after {
+  right: 0;
+  background: linear-gradient(to left, var(--surface-1) 0%, transparent 100%);
+}
+.carousel-wrap.at-start::before { opacity: 1; }
+.carousel-wrap.at-end::after   { opacity: 1; }
+
+/* Institution card — fixed width so it scrolls horizontally */
 .institution-card {
   background: var(--surface-2);
   border: 1px solid var(--border-dark);
@@ -498,6 +563,10 @@ img { max-width: 100%; display: block; }
   display: flex;
   flex-direction: column;
   transition: var(--transition);
+  flex: 0 0 300px;
+  width: 300px;
+  scroll-snap-align: start;
+  height: auto;
 }
 .institution-card:hover {
   border-color: var(--primary-green);
@@ -562,8 +631,17 @@ img { max-width: 100%; display: block; }
 }
 .institution-card-actions .row { display: flex; gap: 8px; }
 
+/* Mobile: cards a bit narrower, hide desktop arrows */
+@media (max-width: 900px) {
+  .institution-card { flex: 0 0 260px; width: 260px; }
+  .carousel-arrows { display: none; }
+}
+@media (max-width: 600px) {
+  .institution-card { flex: 0 0 82%; width: 82%; }
+}
+
 /* ============================================================
-   Buttons — all green (apply is now green too)
+   Buttons
    ============================================================ */
 .btn {
   display: inline-flex;
@@ -717,7 +795,7 @@ tr:last-child td { border-bottom: none; }
 }
 
 /* ============================================================
-   NSFAS section (green background, green overlay)
+   NSFAS section
    ============================================================ */
 .nsfas-section {
   position: relative;
@@ -1092,7 +1170,6 @@ footer {
   .cover-banner-overlay h1 { font-size: 1.35rem; }
   .cover-banner-overlay p { font-size: 0.85rem; }
   .nsfas-grid { grid-template-columns: 1fr; }
-  .card-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
   .splash-title { font-size: 1.7rem; }
   .splash-tagline { font-size: 0.9rem; }
   .splash-logo { width: 80px; height: 80px; }
@@ -1191,7 +1268,7 @@ footer {
           <div class="icon"><i class="fas fa-university"></i></div>
           <div>
             <h2>Explore Universities</h2>
-            <p>Find a university and access its official information.</p>
+            <p>Swipe or scroll sideways to browse all 26 institutions.</p>
           </div>
         </div>
 
@@ -1214,7 +1291,18 @@ footer {
           <div class="result-count" id="resultCount">0 institutions</div>
         </div>
 
-        <div class="card-grid" id="cardGrid"></div>
+        <!-- CAROUSEL WRAP -->
+        <div class="carousel-wrap" id="carouselWrap">
+          <div class="carousel-arrows">
+            <button class="carousel-arrow" id="carouselPrev" aria-label="Scroll left" type="button">
+              <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="carousel-arrow" id="carouselNext" aria-label="Scroll right" type="button">
+              <i class="fas fa-chevron-right"></i>
+            </button>
+          </div>
+          <div class="card-grid" id="cardGrid"></div>
+        </div>
 
         <div style="margin-top:16px;background:var(--surface-2);padding:16px;border-radius:var(--radius-md);text-align:center;border:1px solid var(--border-dark);">
           <div style="font-weight:700;color:var(--primary-green);font-size:0.95rem;">
@@ -1666,6 +1754,54 @@ function filteredInstitutions() {
   return list;
 }
 
+// ----- Carousel state / arrows -----
+function updateCarouselState() {
+  const grid = $("cardGrid");
+  const wrap = $("carouselWrap");
+  const prev = $("carouselPrev");
+  const next = $("carouselNext");
+  if (!grid || !wrap) return;
+
+  const atStart = grid.scrollLeft <= 4;
+  const atEnd = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 4;
+
+  wrap.classList.toggle("at-start", atStart);
+  wrap.classList.toggle("at-end", atEnd);
+
+  if (prev) prev.disabled = atStart;
+  if (next) next.disabled = atEnd;
+}
+
+function scrollCarouselBy(direction) {
+  const grid = $("cardGrid");
+  if (!grid) return;
+  // Scroll by roughly one card width (300px + 18px gap)
+  const amount = 318 * direction;
+  grid.scrollBy({ left: amount, behavior: "smooth" });
+}
+
+function initCarouselControls() {
+  const grid = $("cardGrid");
+  if (!grid) return;
+  const prev = $("carouselPrev");
+  const next = $("carouselNext");
+
+  if (prev) prev.addEventListener("click", () => scrollCarouselBy(-1));
+  if (next) next.addEventListener("click", () => scrollCarouselBy(1));
+
+  grid.addEventListener("scroll", updateCarouselState, { passive: true });
+  window.addEventListener("resize", updateCarouselState);
+
+  // Keyboard arrows when the carousel has focus
+  grid.setAttribute("tabindex", "0");
+  grid.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft")  { e.preventDefault(); scrollCarouselBy(-1); }
+    if (e.key === "ArrowRight") { e.preventDefault(); scrollCarouselBy(1); }
+  });
+
+  updateCarouselState();
+}
+
 function renderInstitutions() {
   const grid = $("cardGrid");
   if (!grid) return;
@@ -1673,7 +1809,8 @@ function renderInstitutions() {
   const countEl = $("resultCount");
   if (countEl) countEl.textContent = list.length + " institution" + (list.length === 1 ? "" : "s");
   if (!list.length) {
-    grid.innerHTML = '<p style="padding:24px;text-align:center;color:var(--text-secondary);grid-column:1/-1;">No institutions match your filters.</p>';
+    grid.innerHTML = '<p style="padding:24px;text-align:center;color:var(--text-secondary);grid-column:1/-1;width:100%;">No institutions match your filters.</p>';
+    setTimeout(updateCarouselState, 0);
     return;
   }
   grid.innerHTML = list.map(inst => {
@@ -1716,6 +1853,9 @@ function renderInstitutions() {
   grid.querySelectorAll("[data-campus]").forEach(btn => {
     btn.addEventListener("click", () => openCampusModal(parseInt(btn.dataset.campus, 10)));
   });
+  // Reset scroll to start when list changes
+  grid.scrollLeft = 0;
+  setTimeout(updateCarouselState, 0);
 }
 
 // ---------- DETAIL MODAL ----------
@@ -1988,6 +2128,8 @@ document.addEventListener("DOMContentLoaded", () => {
   initSearch();
   initModals();
   initNavigation();
+  initCarouselControls();
+  window.addEventListener("load", updateCarouselState);
 });
 </script>
 </body>
