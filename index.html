@@ -21,24 +21,20 @@
 
 <style>
 /* ============================================================
-   MyTertiary ZA — Design Tokens (Black + Green + Blue accent)
+   MyTertiary ZA — Design Tokens (Black + Green only)
    ============================================================ */
 :root {
   /* Brand — Green */
   --primary-green: #16A637;
+  --green-bright: #22C55E;
   --deep-green: #095D40;
   --utility-green: #1B5D40;
 
-  /* Brand — Blue (accent) */
-  --primary-blue: #2563EB;
-  --blue-dark: #1E3A8A;
-  --blue-light: #172554;
-
-  /* BLACK surfaces (replaces white) */
+  /* BLACK surfaces */
   --black: #0A0A0A;
-  --surface-1: #0F0F0F;   /* top bar, cards, modals */
-  --surface-2: #151515;   /* raised inner cards, table head */
-  --surface-3: #1B1B1B;   /* hover surfaces */
+  --surface-1: #0F0F0F;
+  --surface-2: #151515;
+  --surface-3: #1B1B1B;
   --border-dark: #262626;
   --border-darker: #1C1C1C;
 
@@ -53,7 +49,7 @@
   --warning: #F59E0B;
   --danger: #EF4444;
 
-  /* Shadows (heavier on dark) */
+  /* Shadows */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5);
   --shadow-md: 0 4px 12px rgb(0 0 0 / 0.55);
   --shadow-lg: 0 12px 28px rgb(0 0 0 / 0.65);
@@ -73,8 +69,6 @@
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-
-  /* BLACK BACKGROUND + green glow */
   background-color: var(--black);
   background-image:
     radial-gradient(circle at 12% 0%, rgba(22, 166, 55, 0.18) 0%, transparent 45%),
@@ -91,17 +85,15 @@ h1, h2, h3, h4 { font-family: 'Merriweather', serif; color: #fff; }
 a { color: var(--primary-green); text-decoration: none; }
 img { max-width: 100%; display: block; }
 
-/* Selection on black */
 ::selection { background: rgba(22, 166, 55, 0.35); color: #fff; }
 
-/* Scrollbar (dark) */
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: #0F0F0F; }
 ::-webkit-scrollbar-thumb { background: #262626; border-radius: 8px; }
 ::-webkit-scrollbar-thumb:hover { background: #333; }
 
 /* ============================================================
-   SPLASH / LAUNCH SCREEN (unchanged — green + white)
+   SPLASH
    ============================================================ */
 #splashScreen {
   position: fixed;
@@ -121,23 +113,16 @@ img { max-width: 100%; display: block; }
   padding: 24px;
   transition: opacity 0.45s ease, visibility 0.45s ease;
 }
-#splashScreen.hide {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
+#splashScreen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
 .splash-logo {
-  width: 96px;
-  height: 96px;
+  width: 96px; height: 96px;
   border-radius: 24px;
   background: rgba(255, 255, 255, 0.14);
   border: 1px solid rgba(255, 255, 255, 0.25);
   backdrop-filter: blur(8px);
   padding: 12px;
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex; align-items: center; justify-content: center;
   animation: splashPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 .splash-logo img { width: 100%; height: 100%; object-fit: contain; }
@@ -175,8 +160,7 @@ img { max-width: 100%; display: block; }
   100% { opacity: 1; transform: translateY(0); }
 }
 .splash-loader {
-  width: 48px;
-  height: 48px;
+  width: 48px; height: 48px;
   border: 3px solid rgba(255, 255, 255, 0.22);
   border-top-color: #fff;
   border-radius: 50%;
@@ -201,7 +185,7 @@ img { max-width: 100%; display: block; }
 }
 
 /* ============================================================
-   Top Bar (black)
+   Top Bar
    ============================================================ */
 .top-bar {
   background: rgba(15, 15, 15, 0.95);
@@ -293,7 +277,7 @@ img { max-width: 100%; display: block; }
 }
 
 /* ============================================================
-   Left Sidebar (black)
+   Left Sidebar
    ============================================================ */
 .left-sidebar {
   width: 240px;
@@ -333,10 +317,7 @@ img { max-width: 100%; display: block; }
   border-left: 3px solid transparent;
 }
 .nav-item i { width: 18px; text-align: center; font-size: 1rem; }
-.nav-item:hover {
-  background: var(--surface-2);
-  color: #fff;
-}
+.nav-item:hover { background: var(--surface-2); color: #fff; }
 .nav-item.active {
   background: rgba(22, 166, 55, 0.12);
   color: var(--primary-green);
@@ -356,7 +337,7 @@ img { max-width: 100%; display: block; }
 }
 
 /* ============================================================
-   Feed Cards (black surface)
+   Feed Cards
    ============================================================ */
 .feed-card {
   background: var(--surface-1);
@@ -384,15 +365,8 @@ img { max-width: 100%; display: block; }
   font-size: 1.4rem;
   flex-shrink: 0;
 }
-.card-header h2 {
-  font-size: 1.3rem;
-  margin-bottom: 4px;
-  color: #fff;
-}
-.card-header p {
-  color: var(--text-secondary);
-  font-size: 0.88rem;
-}
+.card-header h2 { font-size: 1.3rem; margin-bottom: 4px; color: #fff; }
+.card-header p { color: var(--text-secondary); font-size: 0.88rem; }
 
 /* ============================================================
    Cover Banner
@@ -477,15 +451,9 @@ img { max-width: 100%; display: block; }
   cursor: pointer;
   transition: var(--transition);
 }
-.tab:hover {
-  background: var(--surface-2);
-  color: #fff;
-}
-.tab.active {
-  background: var(--primary-green);
-  color: #000;
-  font-weight: 700;
-}
+.tab:hover { background: var(--surface-2); color: #fff; }
+.tab.active { background: var(--primary-green); color: #000; font-weight: 700; }
+
 .filter-bar {
   display: flex;
   justify-content: space-between;
@@ -512,14 +480,10 @@ img { max-width: 100%; display: block; }
 }
 .filter-item select:focus { border-color: var(--primary-green); }
 .filter-item select option { background: #151515; color: #F5F5F5; }
-.result-count {
-  font-size: 0.84rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
+.result-count { font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); }
 
 /* ============================================================
-   Institution Cards (black)
+   Institution Cards
    ============================================================ */
 .card-grid {
   display: grid;
@@ -553,7 +517,7 @@ img { max-width: 100%; display: block; }
   border-radius: var(--radius-md);
   border: 1px solid var(--border-dark);
   padding: 4px;
-  background: #fff; /* keep logos readable on light logo files */
+  background: #fff;
   flex-shrink: 0;
 }
 .institution-card-title h3 {
@@ -599,7 +563,7 @@ img { max-width: 100%; display: block; }
 .institution-card-actions .row { display: flex; gap: 8px; }
 
 /* ============================================================
-   Buttons
+   Buttons — all green (apply is now green too)
    ============================================================ */
 .btn {
   display: inline-flex;
@@ -617,12 +581,13 @@ img { max-width: 100%; display: block; }
   white-space: nowrap;
 }
 .btn-apply {
-  background: var(--primary-blue);
-  color: #fff;
+  background: var(--primary-green);
+  color: #000;
+  font-weight: 700;
 }
 .btn-apply:hover {
-  background: #1d4ed8;
-  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+  background: var(--green-bright);
+  box-shadow: 0 6px 18px rgba(22, 166, 55, 0.45);
 }
 .btn-green {
   background: var(--primary-green);
@@ -630,7 +595,7 @@ img { max-width: 100%; display: block; }
   font-weight: 700;
 }
 .btn-green:hover {
-  background: #128a2e;
+  background: var(--green-bright);
   box-shadow: 0 6px 18px rgba(22, 166, 55, 0.45);
 }
 .btn-details {
@@ -647,7 +612,7 @@ img { max-width: 100%; display: block; }
 .btn-muted:hover { background: #262626; }
 
 /* ============================================================
-   Right Sidebar (black)
+   Right Sidebar
    ============================================================ */
 .right-sidebar {
   width: 280px;
@@ -692,15 +657,8 @@ img { max-width: 100%; display: block; }
   align-items: center;
   gap: 8px;
 }
-.stat-item .value {
-  font-weight: 700;
-  color: var(--primary-green);
-}
-.widget p {
-  font-size: 0.83rem;
-  color: var(--text-secondary);
-  line-height: 1.6;
-}
+.stat-item .value { font-weight: 700; color: var(--primary-green); }
+.widget p { font-size: 0.83rem; color: var(--text-secondary); line-height: 1.6; }
 .widget a { color: var(--text-secondary); }
 .widget a:hover { color: var(--primary-green); }
 
@@ -759,7 +717,7 @@ tr:last-child td { border-bottom: none; }
 }
 
 /* ============================================================
-   NSFAS section background
+   NSFAS section (green background, green overlay)
    ============================================================ */
 .nsfas-section {
   position: relative;
@@ -775,12 +733,12 @@ tr:last-child td { border-bottom: none; }
   inset: 0;
   background: linear-gradient(to right,
     rgba(5, 15, 10, 0.96) 0%,
-    rgba(9, 93, 64, 0.88) 60%,
-    rgba(30, 58, 138, 0.65) 100%);
+    rgba(9, 93, 64, 0.90) 55%,
+    rgba(22, 166, 55, 0.75) 100%);
 }
 .nsfas-content { position: relative; z-index: 1; padding: 32px; }
 .nsfas-content .card-header h2 { color: #fff; }
-.nsfas-content .card-header p { color: rgba(255, 255, 255, 0.82); }
+.nsfas-content .card-header p { color: rgba(255, 255, 255, 0.85); }
 .nsfas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .nsfas-card {
   background: var(--surface-1);
@@ -805,7 +763,7 @@ tr:last-child td { border-bottom: none; }
 .nsfas-card strong { color: #fff; }
 
 /* ============================================================
-   Modals (black)
+   Modals
    ============================================================ */
 .modal {
   position: fixed;
@@ -873,11 +831,7 @@ tr:last-child td { border-bottom: none; }
   margin-bottom: 8px;
   color: var(--primary-green);
 }
-.modal-section p {
-  color: var(--text-secondary);
-  font-size: 0.92rem;
-  line-height: 1.6;
-}
+.modal-section p { color: var(--text-secondary); font-size: 0.92rem; line-height: 1.6; }
 .modal-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -905,7 +859,7 @@ tr:last-child td { border-bottom: none; }
 .modal-actions .btn { flex: 1; padding: 11px; min-width: 130px; }
 
 /* ============================================================
-   Campus Gallery (on black)
+   Campus Gallery
    ============================================================ */
 .campus-gallery {
   display: grid;
@@ -926,7 +880,7 @@ tr:last-child td { border-bottom: none; }
 }
 .campus-gallery img:hover {
   transform: scale(1.02);
-  box-shadow: 0 8px 24px rgba(22, 166, 55, 0.25);
+  box-shadow: 0 8px 24px rgba(22, 166, 55, 0.35);
   border-color: var(--primary-green);
 }
 .campus-empty {
@@ -942,7 +896,7 @@ tr:last-child td { border-bottom: none; }
 #campusModalTitle { color: #fff; }
 
 /* ============================================================
-   Footer (black)
+   Footer
    ============================================================ */
 footer {
   background: rgba(10, 10, 10, 0.95);
@@ -961,11 +915,7 @@ footer {
   gap: 24px;
   margin-bottom: 24px;
 }
-.footer-brand strong {
-  font-weight: 900;
-  font-size: 1.15rem;
-  color: #fff;
-}
+.footer-brand strong { font-weight: 900; font-size: 1.15rem; color: #fff; }
 .footer-brand .tagline {
   display: block;
   font-style: italic;
@@ -1007,7 +957,7 @@ footer {
 .footer-copy a { color: var(--primary-green); font-weight: 700; cursor: pointer; }
 
 /* ============================================================
-   Mobile Bottom Nav & Drawer (black)
+   Mobile Nav & Drawer
    ============================================================ */
 .mobile-bottom-nav,
 .mobile-drawer,
@@ -1174,7 +1124,7 @@ footer {
 </head>
 <body>
 
-<!-- ============================ SPLASH SCREEN ============================ -->
+<!-- ============================ SPLASH ============================ -->
 <div id="splashScreen" role="status" aria-live="polite">
   <div class="splash-logo">
     <img src="mytertiaryza-favicon.png" alt="MyTertiary ZA logo"
@@ -1190,7 +1140,7 @@ footer {
 
 <div class="app-wrapper">
 
-  <!-- ============================ TOP BAR ============================ -->
+  <!-- TOP BAR -->
   <header class="top-bar">
     <div class="inner">
       <a href="#" class="logo">
@@ -1209,10 +1159,10 @@ footer {
     </div>
   </header>
 
-  <!-- ============================ BODY ============================ -->
+  <!-- BODY -->
   <div class="body-layout">
 
-    <!-- --------- LEFT SIDEBAR --------- -->
+    <!-- LEFT SIDEBAR -->
     <nav class="left-sidebar" id="leftSidebar">
       <div class="nav-label">Navigation</div>
       <a href="#directory" class="nav-item active" data-section="directory"><i class="fas fa-university"></i> Universities</a>
@@ -1221,7 +1171,7 @@ footer {
       <a href="#about" class="nav-item" data-section="about"><i class="fas fa-info-circle"></i> About</a>
     </nav>
 
-    <!-- --------- MAIN CONTENT --------- -->
+    <!-- MAIN CONTENT -->
     <main class="main-content">
 
       <!-- COVER BANNER -->
@@ -1340,7 +1290,7 @@ footer {
             </div>
 
             <div class="nsfas-card">
-              <h4><i class="fas fa-file-alt" style="color:var(--primary-blue);"></i> Matric Results</h4>
+              <h4><i class="fas fa-file-alt" style="color:var(--primary-green);"></i> Matric Results</h4>
               <p>Results are released by the Department of Basic Education. You will need your <strong>examination number</strong> to check online. You can also collect your statement at your school.</p>
               <a href="https://www.education.gov.za" target="_blank" rel="noopener noreferrer" class="btn btn-apply" style="width:100%;">
                 <i class="fas fa-external-link-alt"></i> Check on DBE Website
@@ -1374,7 +1324,7 @@ footer {
 
     </main>
 
-    <!-- --------- RIGHT SIDEBAR --------- -->
+    <!-- RIGHT SIDEBAR -->
     <aside class="right-sidebar">
       <div class="widget">
         <h4><i class="fas fa-chart-simple"></i> Quick Stats</h4>
@@ -1404,7 +1354,7 @@ footer {
 
   </div>
 
-  <!-- ============================ FOOTER ============================ -->
+  <!-- FOOTER -->
   <footer>
     <div class="footer-inner">
       <div class="footer-brand">
@@ -1432,7 +1382,7 @@ footer {
 </div>
 </div><!-- /#appRoot -->
 
-<!-- ============================ MOBILE NAV ============================ -->
+<!-- MOBILE NAV -->
 <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile navigation">
   <button class="mobile-nav-item active" data-target="directory" type="button">
     <i class="fas fa-university"></i><span>Universities</span>
@@ -1466,7 +1416,7 @@ footer {
   <i class="fas fa-arrow-up"></i>
 </button>
 
-<!-- ============================ MODALS ============================ -->
+<!-- MODALS -->
 <div class="modal" id="detailModal" aria-hidden="true">
   <div class="modal-box">
     <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
@@ -1498,7 +1448,7 @@ footer {
       </a>
       <a href="https://www.linkedin.com/in/mulalo-siaga-14181b3a0" target="_blank" rel="noopener noreferrer"
          style="background:var(--surface-2);padding:8px 16px;border-radius:30px;font-size:0.85rem;color:var(--text-primary);text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-dark);">
-        <i class="fab fa-linkedin-in" style="color:#0a66c2;"></i> LinkedIn
+        <i class="fab fa-linkedin-in" style="color:var(--primary-green);"></i> LinkedIn
       </a>
     </div>
     <div style="margin-top:12px;text-align:center;">
@@ -1507,7 +1457,7 @@ footer {
   </div>
 </div>
 
-<!-- ============================ SCRIPT ============================ -->
+<!-- SCRIPT -->
 <script>
 // ============================================================
 // MyTertiary ZA — Self-contained script
