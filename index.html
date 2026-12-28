@@ -1,0 +1,2044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>MyTertiary ZA | Your University Journey Starts Here!</title>
+<link rel="icon" type="image/png" href="mytertiaryza-favicon.png">
+<meta name="description" content="MyTertiary ZA helps South African students find universities, colleges, applications, NSFAS information, matric results, APS guidance and tertiary study opportunities in one place." />
+<meta name="robots" content="index, follow" />
+<link rel="canonical" href="https://mytertiaryza.co.za/" />
+
+<meta property="og:title" content="MyTertiary ZA | Your University Journey Starts Here!" />
+<meta property="og:description" content="Find South African universities, colleges, applications, NSFAS information, matric results, APS guidance and tertiary study opportunities." />
+<meta property="og:url" content="https://mytertiaryza.co.za/" />
+<meta property="og:type" content="website" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Merriweather:wght@700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+<style>
+/* ============================================================
+   MyTertiary ZA — Design Tokens (Black + Green + Blue accent)
+   ============================================================ */
+:root {
+  /* Brand — Green */
+  --primary-green: #16A637;
+  --deep-green: #095D40;
+  --utility-green: #1B5D40;
+
+  /* Brand — Blue (accent) */
+  --primary-blue: #2563EB;
+  --blue-dark: #1E3A8A;
+  --blue-light: #172554;
+
+  /* BLACK surfaces (replaces white) */
+  --black: #0A0A0A;
+  --surface-1: #0F0F0F;   /* top bar, cards, modals */
+  --surface-2: #151515;   /* raised inner cards, table head */
+  --surface-3: #1B1B1B;   /* hover surfaces */
+  --border-dark: #262626;
+  --border-darker: #1C1C1C;
+
+  /* Text on black */
+  --text-primary: #F5F5F5;
+  --text-secondary: #A3A3A3;
+  --text-muted: #737373;
+
+  /* Status */
+  --success: #16A637;
+  --whatsapp-green: #25D366;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+
+  /* Shadows (heavier on dark) */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.5);
+  --shadow-md: 0 4px 12px rgb(0 0 0 / 0.55);
+  --shadow-lg: 0 12px 28px rgb(0 0 0 / 0.65);
+  --shadow-xl: 0 24px 60px rgb(0 0 0 / 0.75);
+
+  /* Radius */
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ============================================================
+   Reset & Base
+   ============================================================ */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+
+  /* BLACK BACKGROUND + green glow */
+  background-color: var(--black);
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(22, 166, 55, 0.18) 0%, transparent 45%),
+    radial-gradient(circle at 100% 100%, rgba(9, 93, 64, 0.30) 0%, transparent 55%),
+    linear-gradient(160deg, #050505 0%, #0A0A0A 60%, #07110c 100%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+}
+button, input, select, textarea { font-family: inherit; }
+h1, h2, h3, h4 { font-family: 'Merriweather', serif; color: #fff; }
+a { color: var(--primary-green); text-decoration: none; }
+img { max-width: 100%; display: block; }
+
+/* Selection on black */
+::selection { background: rgba(22, 166, 55, 0.35); color: #fff; }
+
+/* Scrollbar (dark) */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #0F0F0F; }
+::-webkit-scrollbar-thumb { background: #262626; border-radius: 8px; }
+::-webkit-scrollbar-thumb:hover { background: #333; }
+
+/* ============================================================
+   SPLASH / LAUNCH SCREEN (unchanged — green + white)
+   ============================================================ */
+#splashScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background-color: var(--deep-green);
+  background-image:
+    radial-gradient(circle at 50% 40%, rgba(22, 166, 55, 0.55) 0%, transparent 60%),
+    linear-gradient(160deg, var(--deep-green) 0%, var(--utility-green) 55%, #063f2c 100%);
+  color: #fff;
+  text-align: center;
+  padding: 24px;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+#splashScreen.hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.splash-logo {
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(8px);
+  padding: 12px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: splashPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+.splash-logo img { width: 100%; height: 100%; object-fit: contain; }
+@keyframes splashPop {
+  0% { transform: scale(0.6); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.splash-title {
+  font-family: 'Merriweather', serif;
+  font-weight: 900;
+  font-size: 2.1rem;
+  letter-spacing: -0.02em;
+  color: #fff;
+  animation: splashFadeUp 0.7s 0.15s both;
+}
+.splash-title .flag-sa {
+  background: linear-gradient(135deg,
+    #007A4B 0%, #007A4B 25%,
+    #FFB612 25%, #FFB612 50%,
+    #DE3831 50%, #DE3831 60%,
+    #002395 60%, #002395 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.splash-tagline {
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  max-width: 420px;
+  animation: splashFadeUp 0.7s 0.30s both;
+}
+@keyframes splashFadeUp {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+.splash-loader {
+  width: 48px;
+  height: 48px;
+  border: 3px solid rgba(255, 255, 255, 0.22);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: splashSpin 0.8s linear infinite, splashFadeUp 0.6s 0.45s both;
+  margin-top: 6px;
+}
+@keyframes splashSpin { to { transform: rotate(360deg); } }
+
+#appRoot { opacity: 0; transition: opacity 0.35s ease 0.05s; }
+#appRoot.ready { opacity: 1; }
+
+/* ============================================================
+   Layout
+   ============================================================ */
+.app-wrapper {
+  max-width: 1440px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 16px;
+}
+
+/* ============================================================
+   Top Bar (black)
+   ============================================================ */
+.top-bar {
+  background: rgba(15, 15, 15, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-dark);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  margin: 0 -16px;
+  padding: 0 16px;
+}
+.top-bar .inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 24px;
+  height: 72px;
+  max-width: 1440px;
+  margin: 0 auto;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 900;
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.logo .flag-sa {
+  background: linear-gradient(135deg,
+    #007A4B 0%, #007A4B 25%,
+    #FFB612 25%, #FFB612 50%,
+    #DE3831 50%, #DE3831 60%,
+    #002395 60%, #002395 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.search-box {
+  flex: 1;
+  max-width: 480px;
+  margin: 0 24px;
+  position: relative;
+}
+.search-box i {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+.search-box input {
+  width: 100%;
+  padding: 12px 16px 12px 44px;
+  border: 1px solid var(--border-dark);
+  border-radius: 99px;
+  background: var(--surface-2);
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  transition: var(--transition);
+}
+.search-box input::placeholder { color: var(--text-muted); }
+.search-box input:focus {
+  outline: none;
+  background: var(--surface-1);
+  border-color: var(--primary-green);
+  box-shadow: 0 0 0 3px rgba(22, 166, 55, 0.20);
+}
+.user-actions { display: flex; align-items: center; gap: 12px; }
+
+/* ============================================================
+   Body Layout
+   ============================================================ */
+.body-layout {
+  display: flex;
+  flex: 1;
+  gap: 24px;
+  padding: 24px 8px;
+  max-width: 1440px;
+  margin: 0 auto;
+  width: 100%;
+  align-items: flex-start;
+}
+
+/* ============================================================
+   Left Sidebar (black)
+   ============================================================ */
+.left-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  position: sticky;
+  top: 96px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  padding: 14px 10px;
+  background: rgba(15, 15, 15, 0.95);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border-dark);
+}
+.nav-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin: 4px 0 6px 8px;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: var(--transition);
+  border-left: 3px solid transparent;
+}
+.nav-item i { width: 18px; text-align: center; font-size: 1rem; }
+.nav-item:hover {
+  background: var(--surface-2);
+  color: #fff;
+}
+.nav-item.active {
+  background: rgba(22, 166, 55, 0.12);
+  color: var(--primary-green);
+  font-weight: 600;
+  border-left-color: var(--primary-green);
+}
+
+/* ============================================================
+   Main Content
+   ============================================================ */
+.main-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+/* ============================================================
+   Feed Cards (black surface)
+   ============================================================ */
+.feed-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.6);
+  scroll-margin-top: 96px;
+}
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.card-header .icon {
+  width: 46px;
+  height: 46px;
+  border-radius: var(--radius-md);
+  background: rgba(22, 166, 55, 0.14);
+  color: var(--primary-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+.card-header h2 {
+  font-size: 1.3rem;
+  margin-bottom: 4px;
+  color: #fff;
+}
+.card-header p {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+}
+
+/* ============================================================
+   Cover Banner
+   ============================================================ */
+.cover-banner {
+  position: relative;
+  width: 100%;
+  height: 300px;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  margin-bottom: 4px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
+  background: linear-gradient(135deg, var(--deep-green) 0%, #052e1f 100%);
+  border: 1px solid var(--border-dark);
+}
+.cover-banner img { width: 100%; height: 100%; object-fit: cover; }
+.cover-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right,
+    rgba(5, 15, 10, 0.92) 0%,
+    rgba(5, 15, 10, 0.65) 55%,
+    rgba(9, 93, 64, 0.15) 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 32px 40px;
+  color: #fff;
+}
+.cover-banner-overlay .cover-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(22, 166, 55, 0.18);
+  border: 1px solid rgba(22, 166, 55, 0.45);
+  backdrop-filter: blur(6px);
+  padding: 4px 12px;
+  border-radius: 30px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  width: fit-content;
+  margin-bottom: 12px;
+  color: #fff;
+}
+.cover-banner-overlay h1 {
+  font-family: 'Merriweather', serif;
+  font-size: 1.85rem;
+  line-height: 1.15;
+  color: #fff;
+  margin-bottom: 10px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+  max-width: 620px;
+}
+.cover-banner-overlay p {
+  font-size: 0.95rem;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 520px;
+  line-height: 1.5;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
+}
+
+/* ============================================================
+   Tabs & Filters
+   ============================================================ */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border-dark);
+  padding-bottom: 12px;
+  flex-wrap: wrap;
+}
+.tab {
+  background: transparent;
+  border: none;
+  padding: 8px 16px;
+  border-radius: var(--radius-md);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.tab:hover {
+  background: var(--surface-2);
+  color: #fff;
+}
+.tab.active {
+  background: var(--primary-green);
+  color: #000;
+  font-weight: 700;
+}
+.filter-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.filter-item { display: flex; align-items: center; gap: 8px; }
+.filter-item label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+.filter-item select {
+  padding: 8px 12px;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  font-size: 0.84rem;
+  color: var(--text-primary);
+  background: var(--surface-2);
+  outline: none;
+  cursor: pointer;
+}
+.filter-item select:focus { border-color: var(--primary-green); }
+.filter-item select option { background: #151515; color: #F5F5F5; }
+.result-count {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* ============================================================
+   Institution Cards (black)
+   ============================================================ */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 18px;
+}
+.institution-card {
+  background: var(--surface-2);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  transition: var(--transition);
+}
+.institution-card:hover {
+  border-color: var(--primary-green);
+  box-shadow: 0 0 0 1px rgba(22, 166, 55, 0.35), var(--shadow-md);
+  transform: translateY(-2px);
+}
+.institution-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.inst-logo {
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-dark);
+  padding: 4px;
+  background: #fff; /* keep logos readable on light logo files */
+  flex-shrink: 0;
+}
+.institution-card-title h3 {
+  font-size: 1rem;
+  line-height: 1.25;
+  margin-bottom: 3px;
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  color: #fff;
+}
+.inst-abbr {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--primary-green);
+}
+.institution-card-body { flex: 1; margin-bottom: 16px; }
+.inst-location {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.inst-location i { color: var(--primary-green); }
+.inst-desc {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.institution-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: auto;
+}
+.institution-card-actions .row { display: flex; gap: 8px; }
+
+/* ============================================================
+   Buttons
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: var(--radius-md);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: var(--transition);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.btn-apply {
+  background: var(--primary-blue);
+  color: #fff;
+}
+.btn-apply:hover {
+  background: #1d4ed8;
+  box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+}
+.btn-green {
+  background: var(--primary-green);
+  color: #000;
+  font-weight: 700;
+}
+.btn-green:hover {
+  background: #128a2e;
+  box-shadow: 0 6px 18px rgba(22, 166, 55, 0.45);
+}
+.btn-details {
+  background: var(--surface-3);
+  color: var(--text-primary);
+  border: 1px solid var(--border-dark);
+}
+.btn-details:hover { background: #252525; }
+.btn-muted {
+  background: #1B1B1B;
+  color: var(--text-primary);
+  border: 1px solid var(--border-dark);
+}
+.btn-muted:hover { background: #262626; }
+
+/* ============================================================
+   Right Sidebar (black)
+   ============================================================ */
+.right-sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: 96px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+}
+.widget {
+  background: rgba(15, 15, 15, 0.95);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+}
+.widget h4 {
+  font-size: 0.92rem;
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+}
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border-darker);
+  font-size: 0.88rem;
+}
+.stat-item:last-child { border-bottom: none; padding-bottom: 0; }
+.stat-item .label {
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stat-item .value {
+  font-weight: 700;
+  color: var(--primary-green);
+}
+.widget p {
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.widget a { color: var(--text-secondary); }
+.widget a:hover { color: var(--primary-green); }
+
+/* ============================================================
+   Tables
+   ============================================================ */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+thead tr { background: var(--surface-2); }
+th {
+  color: var(--primary-green);
+  font-weight: 700;
+  text-align: left;
+  padding: 11px 14px;
+  border-bottom: 2px solid var(--border-dark);
+  font-size: 0.82rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-darker);
+  color: var(--text-secondary);
+}
+tr:last-child td { border-bottom: none; }
+
+/* ============================================================
+   Info / Notice
+   ============================================================ */
+.info-box, .notice {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  margin-top: 16px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.info-box {
+  background: rgba(22, 166, 55, 0.12);
+  color: #d1fae5;
+  border-left: 4px solid var(--primary-green);
+}
+.notice {
+  background: var(--surface-2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-dark);
+}
+
+/* ============================================================
+   NSFAS section background
+   ============================================================ */
+.nsfas-section {
+  position: relative;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--border-dark);
+}
+.nsfas-bg { position: absolute; inset: 0; z-index: 0; }
+.nsfas-bg img { width: 100%; height: 100%; object-fit: cover; }
+.nsfas-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to right,
+    rgba(5, 15, 10, 0.96) 0%,
+    rgba(9, 93, 64, 0.88) 60%,
+    rgba(30, 58, 138, 0.65) 100%);
+}
+.nsfas-content { position: relative; z-index: 1; padding: 32px; }
+.nsfas-content .card-header h2 { color: #fff; }
+.nsfas-content .card-header p { color: rgba(255, 255, 255, 0.82); }
+.nsfas-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.nsfas-card {
+  background: var(--surface-1);
+  border: 1px solid var(--border-dark);
+  padding: 22px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+.nsfas-card h4 {
+  margin-bottom: 10px;
+  color: #fff;
+  font-size: 1rem;
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+}
+.nsfas-card p {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+  line-height: 1.55;
+}
+.nsfas-card strong { color: #fff; }
+
+/* ============================================================
+   Modals (black)
+   ============================================================ */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 20px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+.modal.show { display: flex; opacity: 1; }
+.modal-box {
+  background: var(--surface-1);
+  border: 1px solid var(--border-dark);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  padding: 30px;
+  position: relative;
+  box-shadow: var(--shadow-xl);
+  transform: translateY(20px);
+  transition: transform 0.2s ease;
+  color: var(--text-primary);
+}
+.modal.show .modal-box { transform: translateY(0); }
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-dark);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+}
+.modal-close:hover { background: var(--surface-3); color: #fff; }
+
+.modal-institution-header {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 22px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border-dark);
+}
+.modal-institution-header .inst-logo { width: 76px; height: 76px; }
+.modal-institution-header h2 { font-size: 1.4rem; margin-bottom: 4px; color: #fff; }
+.modal-subtitle { color: var(--text-secondary); font-size: 0.92rem; }
+.modal-section h4 {
+  font-size: 0.95rem;
+  font-family: 'Inter', sans-serif;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--primary-green);
+}
+.modal-section p {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-top: 14px;
+}
+.modal-grid label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+  letter-spacing: 0.04em;
+}
+.modal-grid span { font-weight: 600; color: #fff; }
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-dark);
+  flex-wrap: wrap;
+}
+.modal-actions .btn { flex: 1; padding: 11px; min-width: 130px; }
+
+/* ============================================================
+   Campus Gallery (on black)
+   ============================================================ */
+.campus-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  max-height: 60vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.campus-gallery img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-dark);
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.campus-gallery img:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 24px rgba(22, 166, 55, 0.25);
+  border-color: var(--primary-green);
+}
+.campus-empty {
+  text-align: center;
+  padding: 30px;
+  color: var(--text-secondary);
+}
+.campus-empty i {
+  font-size: 2.6rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+#campusModalTitle { color: #fff; }
+
+/* ============================================================
+   Footer (black)
+   ============================================================ */
+footer {
+  background: rgba(10, 10, 10, 0.95);
+  border-top: 1px solid var(--border-dark);
+  padding: 40px 24px 20px;
+  margin-top: 24px;
+  color: #fff;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+}
+.footer-inner {
+  max-width: 1440px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.footer-brand strong {
+  font-weight: 900;
+  font-size: 1.15rem;
+  color: #fff;
+}
+.footer-brand .tagline {
+  display: block;
+  font-style: italic;
+  color: var(--primary-green);
+  font-weight: 600;
+  font-size: 0.88rem;
+  margin-top: 4px;
+}
+.footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+.footer-links a {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  transition: var(--transition);
+}
+.footer-links a:hover { color: var(--primary-green); }
+.footer-meta {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-darker);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.footer-meta a { color: var(--primary-green); }
+.footer-copy {
+  max-width: 1440px;
+  margin: 10px auto 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-darker);
+  text-align: center;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.footer-copy a { color: var(--primary-green); font-weight: 700; cursor: pointer; }
+
+/* ============================================================
+   Mobile Bottom Nav & Drawer (black)
+   ============================================================ */
+.mobile-bottom-nav,
+.mobile-drawer,
+.mobile-drawer-overlay,
+.floating-home-btn { display: none; }
+
+@media (max-width: 900px) {
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface-1);
+    border-top: 1px solid var(--border-dark);
+    z-index: 60;
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+    justify-content: space-around;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.6);
+  }
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 8px 10px;
+    cursor: pointer;
+  }
+  .mobile-nav-item i { font-size: 1.15rem; }
+  .mobile-nav-item.active { color: var(--primary-green); }
+
+  .mobile-drawer-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+    z-index: 70;
+  }
+  .mobile-drawer-overlay.show { display: block; }
+
+  .mobile-drawer {
+    display: block;
+    position: fixed;
+    top: 0; right: 0; bottom: 0;
+    width: 84%;
+    max-width: 320px;
+    background: var(--surface-1);
+    border-left: 1px solid var(--border-dark);
+    z-index: 80;
+    transform: translateX(100%);
+    transition: transform 0.25s ease;
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.7);
+    overflow-y: auto;
+  }
+  .mobile-drawer.open { transform: translateX(0); }
+  .mobile-drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 18px;
+    border-bottom: 1px solid var(--border-dark);
+  }
+  .mobile-drawer-title { font-weight: 900; color: #fff; }
+  .mobile-drawer-close {
+    background: var(--surface-2);
+    border: 1px solid var(--border-dark);
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--text-secondary);
+  }
+  .mobile-drawer-nav {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    gap: 4px;
+  }
+  .mobile-drawer-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: transparent;
+    border: none;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-align: left;
+    transition: var(--transition);
+  }
+  .mobile-drawer-item:hover { background: var(--surface-2); color: #fff; }
+  .mobile-drawer-item i { width: 18px; text-align: center; color: var(--primary-green); }
+
+  .floating-home-btn {
+    display: flex;
+    position: fixed;
+    bottom: 80px;
+    right: 18px;
+    width: 46px; height: 46px;
+    border-radius: 50%;
+    background: var(--primary-green);
+    color: #000;
+    border: none;
+    box-shadow: 0 8px 24px rgba(22, 166, 55, 0.45);
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    cursor: pointer;
+    z-index: 50;
+  }
+  .app-wrapper { padding-bottom: 72px; }
+}
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 1100px) {
+  .right-sidebar { display: none; }
+}
+@media (max-width: 900px) {
+  .body-layout { padding: 18px 4px; gap: 14px; }
+  .left-sidebar { display: none; }
+  .top-bar .search-box { display: none; }
+  .cover-banner { height: 230px; }
+  .cover-banner-overlay { padding: 22px 24px; }
+  .cover-banner-overlay h1 { font-size: 1.35rem; }
+  .cover-banner-overlay p { font-size: 0.85rem; }
+  .nsfas-grid { grid-template-columns: 1fr; }
+  .card-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+  .splash-title { font-size: 1.7rem; }
+  .splash-tagline { font-size: 0.9rem; }
+  .splash-logo { width: 80px; height: 80px; }
+}
+@media (max-width: 600px) {
+  .top-bar .inner { padding: 0 14px; height: 64px; }
+  .logo { font-size: 1.1rem; }
+  .modal-box { padding: 22px; }
+  .modal-grid { grid-template-columns: 1fr; }
+  .modal-actions { flex-direction: column; }
+  .footer-inner { flex-direction: column; text-align: center; }
+  .footer-links { justify-content: center; }
+  .cover-banner { height: 190px; border-radius: var(--radius-lg); }
+  .cover-banner-overlay { padding: 16px 18px; }
+  .cover-banner-overlay h1 { font-size: 1.05rem; }
+  .cover-banner-overlay p { font-size: 0.76rem; }
+  .cover-banner-overlay .cover-tag { font-size: 0.62rem; }
+  .feed-card { padding: 20px; }
+  .card-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+  .institution-card-actions .row { flex-direction: column; }
+  .campus-gallery { grid-template-columns: 1fr; max-height: 50vh; }
+  .campus-gallery img { height: auto; max-height: 250px; }
+  .nsfas-content { padding: 20px; }
+  .splash-title { font-size: 1.4rem; }
+  .splash-tagline { font-size: 0.82rem; }
+  .splash-logo { width: 72px; height: 72px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ SPLASH SCREEN ============================ -->
+<div id="splashScreen" role="status" aria-live="polite">
+  <div class="splash-logo">
+    <img src="mytertiaryza-favicon.png" alt="MyTertiary ZA logo"
+         onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2316A637%22/><text x=%2232%22 y=%2242%22 font-family=%22Arial%22 font-size=%2228%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22>MT</text></svg>';">
+  </div>
+  <div class="splash-title">MyTertiary <span class="flag-sa">ZA</span></div>
+  <div class="splash-tagline">Your University Journey Starts Here!</div>
+  <div class="splash-loader" aria-hidden="true"></div>
+</div>
+
+<!-- ============================ APP ROOT ============================ -->
+<div id="appRoot">
+
+<div class="app-wrapper">
+
+  <!-- ============================ TOP BAR ============================ -->
+  <header class="top-bar">
+    <div class="inner">
+      <a href="#" class="logo">
+        <span>MyTertiary <span class="flag-sa">ZA</span></span>
+      </a>
+      <div class="search-box" style="position: relative;">
+        <i class="fas fa-search"></i>
+        <input type="search" id="topSearch" placeholder="Search universities..." aria-label="Search" autocomplete="off">
+        <div id="searchAutocomplete" style="display:none;position:absolute;top:calc(100% + 8px);left:0;right:0;background:var(--surface-1);border:1px solid var(--border-dark);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);z-index:100;max-height:300px;overflow-y:auto;"></div>
+      </div>
+      <div class="user-actions">
+        <a href="student-login.html" class="btn btn-green" style="padding:9px 16px;">
+          <i class="fas fa-user"></i> Sign In
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================ BODY ============================ -->
+  <div class="body-layout">
+
+    <!-- --------- LEFT SIDEBAR --------- -->
+    <nav class="left-sidebar" id="leftSidebar">
+      <div class="nav-label">Navigation</div>
+      <a href="#directory" class="nav-item active" data-section="directory"><i class="fas fa-university"></i> Universities</a>
+      <a href="#choose-path" class="nav-item" data-section="choose-path"><i class="fas fa-arrows-split-up-and-left"></i> University vs UoT</a>
+      <a href="#nsfas" class="nav-item" data-section="nsfas"><i class="fas fa-hand-holding-dollar"></i> NSFAS &amp; Matric</a>
+      <a href="#about" class="nav-item" data-section="about"><i class="fas fa-info-circle"></i> About</a>
+    </nav>
+
+    <!-- --------- MAIN CONTENT --------- -->
+    <main class="main-content">
+
+      <!-- COVER BANNER -->
+      <section class="cover-banner" aria-label="MyTertiary ZA cover">
+        <img src="webcov.jpeg" alt="MyTertiary ZA — Your University Journey Starts Here" loading="eager"
+             onerror="this.style.display='none';">
+        <div class="cover-banner-overlay">
+          <span class="cover-tag"><i class="fas fa-graduation-cap"></i> South Africa's Tertiary Education Platform</span>
+          <h1>Your University Journey Starts Here!</h1>
+          <p>Explore universities, discover qualifications, understand admission requirements, and access official application portals — all in one place.</p>
+        </div>
+      </section>
+
+      <!-- DIRECTORY -->
+      <section id="directory" class="feed-card">
+        <div class="card-header">
+          <div class="icon"><i class="fas fa-university"></i></div>
+          <div>
+            <h2>Explore Universities</h2>
+            <p>Find a university and access its official information.</p>
+          </div>
+        </div>
+
+        <div class="tabs" id="tabContainer">
+          <button class="tab active" data-tab="all">All</button>
+          <button class="tab" data-tab="university">Universities</button>
+          <button class="tab" data-tab="tech">UoT</button>
+        </div>
+
+        <div class="filter-bar">
+          <div class="filter-item">
+            <label for="provinceFilter"><i class="fas fa-map-marker-alt"></i> Province</label>
+            <select id="provinceFilter">
+              <option value="">All</option>
+              <option>Eastern Cape</option><option>Free State</option><option>Gauteng</option>
+              <option>KwaZulu-Natal</option><option>Limpopo</option><option>Mpumalanga</option>
+              <option>Northern Cape</option><option>North West</option><option>Western Cape</option>
+            </select>
+          </div>
+          <div class="result-count" id="resultCount">0 institutions</div>
+        </div>
+
+        <div class="card-grid" id="cardGrid"></div>
+
+        <div style="margin-top:16px;background:var(--surface-2);padding:16px;border-radius:var(--radius-md);text-align:center;border:1px solid var(--border-dark);">
+          <div style="font-weight:700;color:var(--primary-green);font-size:0.95rem;">
+            <i class="fas fa-heart"></i> You're not alone in this journey
+          </div>
+          <p style="font-size:0.82rem;color:var(--text-secondary);max-width:600px;margin:6px auto;">
+            Applying for university can feel overwhelming. Take it one step at a time.
+          </p>
+          <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:8px;font-size:0.78rem;color:var(--text-secondary);">
+            <span><i class="fas fa-check-circle" style="color:var(--primary-green);"></i> Explore</span>
+            <span><i class="fas fa-check-circle" style="color:var(--primary-green);"></i> Compare</span>
+            <span><i class="fas fa-check-circle" style="color:var(--primary-green);"></i> Understand</span>
+            <span><i class="fas fa-check-circle" style="color:var(--primary-green);"></i> Apply</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- UNIVERSITY vs UoT -->
+      <section id="choose-path" class="feed-card">
+        <div class="card-header">
+          <div class="icon"><i class="fas fa-arrows-split-up-and-left"></i></div>
+          <div>
+            <h2>University or University of Technology?</h2>
+            <p>Understand the differences and choose the right path.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th><i class="fas fa-list"></i> Feature</th>
+                <th><i class="fas fa-university"></i> University</th>
+                <th><i class="fas fa-laptop-code"></i> UoT</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Main focus</td><td>Academic, theoretical</td><td>Practical, career-focused</td></tr>
+              <tr><td>Learning style</td><td>Concepts, analysis</td><td>Projects, applications</td></tr>
+              <tr><td>Research</td><td>Strong academic</td><td>Applied / practical</td></tr>
+              <tr><td>Qualifications</td><td>Degrees, postgraduate</td><td>Diplomas, degrees, postgraduate</td></tr>
+              <tr><td>Best suited for</td><td>Research, professional careers</td><td>Practical, industry-focused</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="info-box"><i class="fas fa-lightbulb"></i> Neither is "better" — it depends on your goals.</div>
+        <div class="notice"><i class="fas fa-shield-halved"></i> Always verify the latest information directly with the institution.</div>
+      </section>
+
+      <!-- NSFAS & MATRIC -->
+      <section id="nsfas" class="feed-card nsfas-section">
+        <div class="nsfas-bg">
+          <img src="mat.jpeg" alt="NSFAS and Matric Background" loading="lazy"
+               onerror="this.style.display='none';">
+        </div>
+        <div class="nsfas-content">
+          <div class="card-header">
+            <div class="icon" style="background:rgba(255,255,255,0.12);color:#fff;"><i class="fas fa-hand-holding-dollar"></i></div>
+            <div>
+              <h2>NSFAS &amp; Matric Results</h2>
+              <p>Official links for funding applications and exam results.</p>
+            </div>
+          </div>
+
+          <div class="nsfas-grid">
+            <div class="nsfas-card">
+              <h4><i class="fas fa-graduation-cap" style="color:var(--primary-green);"></i> NSFAS Funding</h4>
+              <p>Apply for free online. The application window usually runs from <strong>18 September to 31 October</strong>. Household income must be <strong>R350,000 or less</strong> (or R600,000 for persons with disabilities).</p>
+              <a href="https://www.nsfas.org.za" target="_blank" rel="noopener noreferrer" class="btn btn-green" style="width:100%;">
+                <i class="fas fa-external-link-alt"></i> Apply on NSFAS Portal
+              </a>
+            </div>
+
+            <div class="nsfas-card">
+              <h4><i class="fas fa-file-alt" style="color:var(--primary-blue);"></i> Matric Results</h4>
+              <p>Results are released by the Department of Basic Education. You will need your <strong>examination number</strong> to check online. You can also collect your statement at your school.</p>
+              <a href="https://www.education.gov.za" target="_blank" rel="noopener noreferrer" class="btn btn-apply" style="width:100%;">
+                <i class="fas fa-external-link-alt"></i> Check on DBE Website
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="about" class="feed-card">
+        <div class="card-header">
+          <div class="icon"><i class="fas fa-info-circle"></i></div>
+          <div>
+            <h2>About MyTertiary ZA</h2>
+            <p>Independent platform for South African students.</p>
+          </div>
+        </div>
+        <p style="color:var(--text-secondary);font-size:0.9rem;line-height:1.65;">
+          MyTertiary ZA is designed to make tertiary education information easier to find for South African students.
+          Instead of searching many different websites, students can use one platform to discover universities,
+          explore qualifications, understand requirements, compare options, and quickly access official application portals.
+        </p>
+        <div class="notice">
+          <i class="fas fa-triangle-exclamation"></i>
+          MyTertiary ZA is an independent guidance platform and is not affiliated with the institutions listed.
+          Always verify admission requirements, application deadlines, fees and other information directly with the
+          institution before applying.
+        </div>
+      </section>
+
+    </main>
+
+    <!-- --------- RIGHT SIDEBAR --------- -->
+    <aside class="right-sidebar">
+      <div class="widget">
+        <h4><i class="fas fa-chart-simple"></i> Quick Stats</h4>
+        <div class="stat-item">
+          <span class="label"><i class="fas fa-university"></i> Universities</span>
+          <span class="value">26</span>
+        </div>
+        <div class="stat-item">
+          <span class="label"><i class="fas fa-map"></i> Provinces</span>
+          <span class="value">9</span>
+        </div>
+      </div>
+      <div class="widget">
+        <h4><i class="fas fa-lightbulb"></i> Quick Tip</h4>
+        <p>Start your research early. Check application deadlines and make sure you meet the subject requirements.</p>
+      </div>
+      <div class="widget">
+        <h4><i class="fas fa-arrow-right"></i> Jump to</h4>
+        <div style="display:flex;flex-direction:column;gap:4px;">
+          <a href="#directory" style="padding:4px 0;font-size:0.82rem;"><i class="fas fa-university" style="color:var(--primary-green);"></i> Universities</a>
+          <a href="#choose-path" style="padding:4px 0;font-size:0.82rem;"><i class="fas fa-arrows-split-up-and-left" style="color:var(--primary-green);"></i> University vs UoT</a>
+          <a href="#nsfas" style="padding:4px 0;font-size:0.82rem;"><i class="fas fa-hand-holding-dollar" style="color:var(--primary-green);"></i> NSFAS &amp; Matric</a>
+          <a href="#about" style="padding:4px 0;font-size:0.82rem;"><i class="fas fa-info-circle" style="color:var(--primary-green);"></i> About</a>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- ============================ FOOTER ============================ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <strong>MyTertiary <span class="flag-sa">ZA</span></strong>
+        <span class="tagline">Your University Journey Starts Here!</span>
+      </div>
+      <div class="footer-links">
+        <a href="#directory"><i class="fas fa-university"></i> Universities</a>
+        <a href="#choose-path"><i class="fas fa-arrows-split-up-and-left"></i> vs UoT</a>
+        <a href="#nsfas"><i class="fas fa-hand-holding-dollar"></i> NSFAS</a>
+        <a href="#about"><i class="fas fa-info-circle"></i> About</a>
+      </div>
+    </div>
+    <div class="footer-meta">
+      <div><i class="fas fa-envelope"></i> Email: <a href="mailto:mytertiaryza@gmail.com">mytertiaryza@gmail.com</a></div>
+      <div><i class="fab fa-tiktok"></i> TikTok: <a href="https://www.tiktok.com/@mytertiaryza" target="_blank" rel="noopener noreferrer">@MyTertiary ZA</a></div>
+      <div><i class="fas fa-circle-exclamation"></i> Disclaimer: Independent platform. Verify all details with institutions.</div>
+    </div>
+    <div class="footer-copy">
+      © 2026 MyTertiaryZA · Designed &amp; Developed by
+      <a id="developerLink">Siaga Mulalo</a>
+    </div>
+  </footer>
+
+</div>
+</div><!-- /#appRoot -->
+
+<!-- ============================ MOBILE NAV ============================ -->
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile navigation">
+  <button class="mobile-nav-item active" data-target="directory" type="button">
+    <i class="fas fa-university"></i><span>Universities</span>
+  </button>
+  <a href="student-login.html" class="mobile-nav-item">
+    <i class="fas fa-user"></i><span>Sign In</span>
+  </a>
+  <button class="mobile-nav-item" id="mobileNavMore" type="button">
+    <i class="fas fa-bars"></i><span>More</span>
+  </button>
+</nav>
+
+<div class="mobile-drawer-overlay" id="mobileDrawerOverlay"></div>
+
+<aside class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+  <div class="mobile-drawer-header">
+    <span class="mobile-drawer-title">MyTertiary <span class="flag-sa">ZA</span></span>
+    <button class="mobile-drawer-close" id="mobileDrawerClose" type="button" aria-label="Close menu">
+      <i class="fas fa-times"></i>
+    </button>
+  </div>
+  <nav class="mobile-drawer-nav">
+    <button class="mobile-drawer-item" data-target="directory" type="button"><i class="fas fa-university"></i> Universities</button>
+    <button class="mobile-drawer-item" data-target="choose-path" type="button"><i class="fas fa-arrows-split-up-and-left"></i> University vs UoT</button>
+    <button class="mobile-drawer-item" data-target="nsfas" type="button"><i class="fas fa-hand-holding-dollar"></i> NSFAS &amp; Matric</button>
+    <button class="mobile-drawer-item" data-target="about" type="button"><i class="fas fa-info-circle"></i> About</button>
+  </nav>
+</aside>
+
+<button class="floating-home-btn" id="floatingHomeBtn" aria-label="Back to top">
+  <i class="fas fa-arrow-up"></i>
+</button>
+
+<!-- ============================ MODALS ============================ -->
+<div class="modal" id="detailModal" aria-hidden="true">
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose"><i class="fas fa-times"></i></button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<div class="modal" id="campusModal" aria-hidden="true">
+  <div class="modal-box" style="max-width:900px;">
+    <button class="modal-close" id="campusModalClose"><i class="fas fa-times"></i></button>
+    <h2 id="campusModalTitle" style="margin-bottom:16px;"><i class="fas fa-images" style="color:var(--primary-green);"></i> Campus Gallery</h2>
+    <div class="campus-gallery" id="campusGalleryGrid"></div>
+    <div id="campusEmptyState" class="campus-empty" style="display:none;">
+      <i class="fas fa-camera"></i>
+      <p>No campus photos uploaded yet.</p>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="developerModal" aria-hidden="true">
+  <div class="modal-box" style="max-width:400px;">
+    <button class="modal-close" id="developerModalClose"><i class="fas fa-times"></i></button>
+    <h2 style="text-align:center;font-size:1.2rem;"><i class="fas fa-code" style="color:var(--primary-green);"></i> Siaga Mulalo</h2>
+    <p style="text-align:center;color:var(--text-secondary);margin:6px 0;">Designer &amp; Developer of MyTertiaryZA</p>
+    <div style="display:flex;justify-content:center;gap:14px;margin:16px 0;flex-wrap:wrap;">
+      <a href="https://www.tiktok.com/@siagamulalo13" target="_blank" rel="noopener noreferrer"
+         style="background:var(--surface-2);padding:8px 16px;border-radius:30px;font-size:0.85rem;color:var(--text-primary);text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-dark);">
+        <i class="fab fa-tiktok"></i> TikTok
+      </a>
+      <a href="https://www.linkedin.com/in/mulalo-siaga-14181b3a0" target="_blank" rel="noopener noreferrer"
+         style="background:var(--surface-2);padding:8px 16px;border-radius:30px;font-size:0.85rem;color:var(--text-primary);text-decoration:none;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border-dark);">
+        <i class="fab fa-linkedin-in" style="color:#0a66c2;"></i> LinkedIn
+      </a>
+    </div>
+    <div style="margin-top:12px;text-align:center;">
+      <button class="btn btn-muted" id="developerModalCancel" style="padding:8px 24px;">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================ SCRIPT ============================ -->
+<script>
+// ============================================================
+// MyTertiary ZA — Self-contained script
+// ============================================================
+
+// ---------- SPLASH ----------
+(function () {
+  function dismissSplash() {
+    var splash = document.getElementById("splashScreen");
+    var root = document.getElementById("appRoot");
+    if (splash) splash.classList.add("hide");
+    if (root) root.classList.add("ready");
+    setTimeout(function () {
+      if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
+    }, 600);
+  }
+  var minTime = 2200;
+  var start = Date.now();
+  function finish() {
+    var elapsed = Date.now() - start;
+    var wait = Math.max(0, minTime - elapsed);
+    setTimeout(dismissSplash, wait);
+  }
+  if (document.readyState === "complete") finish();
+  else window.addEventListener("load", finish);
+  setTimeout(dismissSplash, 6000);
+})();
+
+// ---------- INSTITUTIONS DATA ----------
+const INSTITUTIONS = [
+  { id:1, name:"University of Cape Town", abbr:"UCT", type:"University", province:"Western Cape", city:"Cape Town",
+    description:"A leading research-intensive university known for academic excellence, innovation, and strong programmes across science, engineering, medicine, commerce, law, and the humanities.",
+    website:"https://www.uct.ac.za/", appUrl:"https://applyonline.uct.ac.za/",
+    appOpenDate:"April 2026", appCloseDate:"September 2026", appFee:"R100", logo:"uct.jpeg" },
+  { id:2, name:"University of the Witwatersrand", abbr:"Wits", type:"University", province:"Gauteng", city:"Johannesburg",
+    description:"A research-driven university recognised for academic excellence and strong programmes in medicine, engineering, science, commerce, law, and the humanities.",
+    website:"https://www.wits.ac.za/", appUrl:"https://www.wits.ac.za/applications/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"wits.jpeg" },
+  { id:3, name:"University of Pretoria", abbr:"UP", type:"University", province:"Gauteng", city:"Pretoria",
+    description:"A comprehensive university offering a wide range of programmes, with strong academic and research opportunities across engineering, health sciences, law, education, business, and science.",
+    website:"https://www.up.ac.za/", appUrl:"https://www.up.ac.za/online-application",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"up.jpeg" },
+  { id:4, name:"Stellenbosch University", abbr:"SU", type:"University", province:"Western Cape", city:"Stellenbosch",
+    description:"A research-intensive university known for academic excellence, innovation, and strong programmes in science, engineering, medicine, agriculture, business, law, and the humanities.",
+    website:"https://www.sun.ac.za/", appUrl:"https://student.sun.ac.za/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"sun.jpeg" },
+  { id:5, name:"University of Johannesburg", abbr:"UJ", type:"University", province:"Gauteng", city:"Johannesburg",
+    description:"A modern, comprehensive university offering career-focused and research-based programmes across engineering, technology, business, health sciences, education, and the humanities.",
+    website:"https://www.uj.ac.za/", appUrl:"https://www.uj.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"uj.jpeg" },
+  { id:6, name:"University of KwaZulu-Natal", abbr:"UKZN", type:"University", province:"KwaZulu-Natal", city:"Durban",
+    description:"A major research university offering diverse programmes with particular strengths in health sciences, engineering, agriculture, science, humanities, law, and commerce.",
+    website:"https://www.ukzn.ac.za/", appUrl:"https://applications.ukzn.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"ukzn.jpeg" },
+  { id:7, name:"University of the Free State", abbr:"UFS", type:"University", province:"Free State", city:"Bloemfontein",
+    description:"A comprehensive university providing diverse academic opportunities across education, law, health sciences, humanities, natural sciences, business, and other disciplines.",
+    website:"https://www.ufs.ac.za/", appUrl:"https://apply.ufs.ac.za/Application/Start",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"ufs.jpeg" },
+  { id:8, name:"North-West University", abbr:"NWU", type:"University", province:"North West", city:"Potchefstroom",
+    description:"A multi-campus university known for quality teaching and research, offering programmes across education, engineering, health sciences, business, law, science, and the humanities.",
+    website:"https://www.nwu.ac.za/", appUrl:"https://studies.nwu.ac.za/apply",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"nwu.jpeg" },
+  { id:9, name:"University of the Western Cape", abbr:"UWC", type:"University", province:"Western Cape", city:"Cape Town",
+    description:"A research-oriented university committed to academic excellence, innovation, and social impact, with programmes spanning law, health sciences, education, science, and the humanities.",
+    website:"https://www.uwc.ac.za/", appUrl:"https://www.uwc.ac.za/admission-and-enrolment/apply",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"uwc.jpeg" },
+  { id:10, name:"Rhodes University", abbr:"RU", type:"University", province:"Eastern Cape", city:"Makhanda",
+    description:"A research-intensive university known for its strong academic environment, personalised learning experience, and excellence in journalism, humanities, science, commerce, and research.",
+    website:"https://www.ru.ac.za/", appUrl:"https://ross.ru.ac.za/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"ru.jpeg" },
+  { id:11, name:"University of South Africa", abbr:"UNISA", type:"University", province:"Gauteng", city:"Pretoria",
+    description:"Africa's leading open-distance learning university, providing flexible study opportunities across a wide range of undergraduate, postgraduate, and professional programmes.",
+    website:"https://www.unisa.ac.za/", appUrl:"https://www.unisa.ac.za/sites/corporate/default/Apply-for-admission",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"unisa.jpeg" },
+  { id:12, name:"University of Limpopo", abbr:"UL", type:"University", province:"Limpopo", city:"Polokwane",
+    description:"A comprehensive university focused on academic development, research, and community engagement, offering programmes in health sciences, science, education, humanities, management, and agriculture.",
+    website:"https://www.ul.ac.za/", appUrl:"https://www.ul.ac.za/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"ul.jpeg" },
+  { id:13, name:"University of Venda", abbr:"UNIVEN", type:"University", province:"Limpopo", city:"Thohoyandou",
+    description:"A comprehensive university committed to producing skilled graduates through teaching, research, innovation, and community engagement across science, technology, agriculture, health, education, and humanities.",
+    website:"https://www.univen.ac.za/", appUrl:"https://www.univen.ac.za/students/how-to-apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"univen.jpeg" },
+  { id:14, name:"University of Zululand", abbr:"UNIZULU", type:"University", province:"KwaZulu-Natal", city:"Richards Bay",
+    description:"A comprehensive university offering career-focused and academic programmes across education, science, commerce, law, agriculture, arts, and humanities.",
+    website:"https://www.unizulu.ac.za/", appUrl:"https://www.unizulu.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"unizulu.jpeg" },
+  { id:15, name:"University of Fort Hare", abbr:"UFH", type:"University", province:"Eastern Cape", city:"Alice",
+    description:"A historically significant university with a strong tradition of academic development, research, leadership, and community engagement across diverse fields of study.",
+    website:"https://www.ufh.ac.za/", appUrl:"https://www.ufh.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"ufh.jpeg" },
+  { id:16, name:"Walter Sisulu University", abbr:"WSU", type:"University", province:"Eastern Cape", city:"Mthatha",
+    description:"A comprehensive university focused on accessible higher education, professional development, research, and community impact across health sciences, business, education, science, and humanities.",
+    website:"https://www.wsu.ac.za/", appUrl:"https://applications.wsu.ac.za/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"wsu.jpeg" },
+  { id:17, name:"University of Mpumalanga", abbr:"UMP", type:"University", province:"Mpumalanga", city:"Mbombela",
+    description:"A young, comprehensive university offering career-focused programmes in agriculture, education, ICT, hospitality, and management sciences, designed to meet regional and national needs.",
+    website:"https://www.ump.ac.za/", appUrl:"https://www.ump.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"ump.jpeg" },
+  { id:18, name:"Sol Plaatje University", abbr:"SPU", type:"University", province:"Northern Cape", city:"Kimberley",
+    description:"The Northern Cape's flagship university, focused on teacher education, commerce, ICT, and heritage studies, with a growing research and innovation agenda.",
+    website:"https://www.spu.ac.za/", appUrl:"https://www.spu.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"spu.jpeg" },
+  { id:19, name:"Central University of Technology", abbr:"CUT", type:"University of Technology", province:"Free State", city:"Bloemfontein",
+    description:"A university of technology focused on applied research, innovation, and industry-aligned programmes in engineering, ICT, health, business, and education.",
+    website:"https://www.cut.ac.za/", appUrl:"https://www.cut.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"cut.jpeg" },
+  { id:20, name:"Vaal University of Technology", abbr:"VUT", type:"University of Technology", province:"Gauteng", city:"Vanderbijlpark",
+    description:"A university of technology offering career-focused programmes in engineering, applied sciences, ICT, management, and health sciences, with strong industry links.",
+    website:"https://www.vut.ac.za/", appUrl:"https://www.vut.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"vut.jpeg" },
+  { id:21, name:"Tshwane University of Technology", abbr:"TUT", type:"University of Technology", province:"Gauteng", city:"Pretoria",
+    description:"One of South Africa's largest universities of technology, offering practical, industry-relevant programmes across engineering, ICT, business, health, and the arts.",
+    website:"https://www.tut.ac.za/", appUrl:"https://www.tut.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"tut.jpeg" },
+  { id:22, name:"Durban University of Technology", abbr:"DUT", type:"University of Technology", province:"KwaZulu-Natal", city:"Durban",
+    description:"A university of technology known for applied research and career-focused programmes in engineering, health sciences, business, ICT, and the arts.",
+    website:"https://www.dut.ac.za/", appUrl:"https://www.dut.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"dut.jpeg" },
+  { id:23, name:"Mangosuthu University of Technology", abbr:"MUT", type:"University of Technology", province:"KwaZulu-Natal", city:"Umlazi",
+    description:"A university of technology focused on engineering, health sciences, management, and ICT, with a strong commitment to community development.",
+    website:"https://www.mut.ac.za/", appUrl:"https://www.mut.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"mut.jpeg" },
+  { id:24, name:"Cape Peninsula University of Technology", abbr:"CPUT", type:"University of Technology", province:"Western Cape", city:"Cape Town",
+    description:"The Western Cape's largest university of technology, offering applied programmes in engineering, ICT, health, business, education, and design.",
+    website:"https://www.cput.ac.za/", appUrl:"https://www.cput.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"cput.jpeg" },
+  { id:25, name:"Sefako Makgatho Health Sciences University", abbr:"SMU", type:"University", province:"Gauteng", city:"Pretoria",
+    description:"A specialised health sciences university offering programmes in medicine, dentistry, pharmacy, allied health, and nursing, with a strong clinical focus.",
+    website:"https://www.smu.ac.za/", appUrl:"https://www.smu.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"smu.jpeg" },
+  { id:26, name:"Nelson Mandela University", abbr:"NMU", type:"University", province:"Eastern Cape", city:"Port Elizabeth",
+    description:"A comprehensive university named after Nelson Mandela, offering programmes across business, engineering, health sciences, education, law, science, and the arts.",
+    website:"https://www.mandela.ac.za/", appUrl:"https://www.mandela.ac.za/apply/",
+    appOpenDate:"", appCloseDate:"", appFee:"", logo:"nmu.jpeg" }
+];
+
+// ---------- HELPERS ----------
+const $ = (id) => document.getElementById(id);
+const $$all = (sel) => Array.from(document.querySelectorAll(sel));
+
+function escapeHTML(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#039;");
+}
+
+const APP_BASE_URL = (function () {
+  try { return new URL(".", window.location.href).href; }
+  catch (e) { return window.location.origin + "/"; }
+})();
+
+function assetUrl(rel) {
+  return APP_BASE_URL + String(rel || "").replace(/^\/+/, "");
+}
+
+function candidatesFor(fileName) {
+  const raw = String(fileName || "").trim();
+  if (!raw) return [assetUrl("mytertiaryza-favicon.png")];
+  const out = [assetUrl(raw)];
+  const m = raw.match(/^(.+?)\.([A-Za-z0-9]+)$/);
+  if (m) {
+    const stem = m[1];
+    ["jpeg","jpg","png","webp","JPEG","JPG","PNG","WEBP"].forEach(ext => {
+      const u = assetUrl(stem + "." + ext);
+      if (!out.includes(u)) out.push(u);
+    });
+  } else {
+    ["jpeg","jpg","png"].forEach(ext => out.push(assetUrl(raw + "." + ext)));
+  }
+  out.push(assetUrl("mytertiaryza-favicon.png"));
+  return out;
+}
+
+function logoTag(inst, size) {
+  size = size || 48;
+  const list = candidatesFor(inst.logo);
+  const primary = list[0];
+  const rest = list.slice(1);
+  const alt = (inst.name || "Institution") + " logo";
+  return '<img class="inst-logo" src="' + escapeHTML(primary) + '" alt="' + escapeHTML(alt) + '"' +
+         ' loading="eager" data-fallbacks="' + escapeHTML(rest.join("|")) + '"' +
+         ' onerror="(function(el){var l=(el.getAttribute(\'data-fallbacks\')||\'\').split(\'|\').filter(Boolean);if(!l.length){el.onerror=null;return;}var n=l.shift();el.setAttribute(\'data-fallbacks\',l.join(\'|\'));el.src=n;})(this);"' +
+         ' style="width:' + size + 'px;height:' + size + 'px;object-fit:contain;">';
+}
+
+// ---------- DIRECTORY ----------
+let activeTab = "all";
+let provinceFilter = "";
+let searchFilter = "";
+
+function filteredInstitutions() {
+  let list = INSTITUTIONS.slice();
+  if (activeTab === "university") list = list.filter(i => i.type === "University");
+  else if (activeTab === "tech") list = list.filter(i => (i.type || "").indexOf("Technology") !== -1);
+  if (provinceFilter) list = list.filter(i => i.province === provinceFilter);
+  if (searchFilter) {
+    const q = searchFilter.toLowerCase();
+    list = list.filter(i =>
+      (i.name || "").toLowerCase().indexOf(q) !== -1 ||
+      (i.abbr || "").toLowerCase().indexOf(q) !== -1
+    );
+  }
+  return list;
+}
+
+function renderInstitutions() {
+  const grid = $("cardGrid");
+  if (!grid) return;
+  const list = filteredInstitutions();
+  const countEl = $("resultCount");
+  if (countEl) countEl.textContent = list.length + " institution" + (list.length === 1 ? "" : "s");
+  if (!list.length) {
+    grid.innerHTML = '<p style="padding:24px;text-align:center;color:var(--text-secondary);grid-column:1/-1;">No institutions match your filters.</p>';
+    return;
+  }
+  grid.innerHTML = list.map(inst => {
+    const desc = (inst.description || "").slice(0, 120);
+    const ellipsis = (inst.description || "").length > 120 ? "…" : "";
+    return '' +
+      '<div class="institution-card">' +
+        '<div class="institution-card-header">' +
+          logoTag(inst, 56) +
+          '<div class="institution-card-title">' +
+            '<h3>' + escapeHTML(inst.name) + '</h3>' +
+            '<span class="inst-abbr">' + escapeHTML(inst.abbr) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="institution-card-body">' +
+          '<p class="inst-location"><i class="fas fa-location-dot"></i> ' +
+            escapeHTML(inst.city) + (inst.city && inst.province ? ', ' : '') + escapeHTML(inst.province) +
+          '</p>' +
+          '<p class="inst-desc">' + escapeHTML(desc) + ellipsis + '</p>' +
+        '</div>' +
+        '<div class="institution-card-actions">' +
+          '<div class="row">' +
+            '<button class="btn btn-details" style="flex:1;" data-details="' + inst.id + '">' +
+              '<i class="fas fa-circle-info"></i> Details' +
+            '</button>' +
+            '<button class="btn btn-muted" style="flex:1;" data-campus="' + inst.id + '">' +
+              '<i class="fas fa-camera"></i> View Campus' +
+            '</button>' +
+          '</div>' +
+          '<a class="btn btn-apply" style="width:100%;" href="' + escapeHTML(inst.appUrl || inst.website || "#") + '"' +
+            (inst.appUrl ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
+            '<i class="fas fa-paper-plane"></i> Apply Now' +
+          '</a>' +
+        '</div>' +
+      '</div>';
+  }).join("");
+  grid.querySelectorAll("[data-details]").forEach(btn => {
+    btn.addEventListener("click", () => openDetailModal(parseInt(btn.dataset.details, 10)));
+  });
+  grid.querySelectorAll("[data-campus]").forEach(btn => {
+    btn.addEventListener("click", () => openCampusModal(parseInt(btn.dataset.campus, 10)));
+  });
+}
+
+// ---------- DETAIL MODAL ----------
+function openDetailModal(id) {
+  const inst = INSTITUTIONS.find(i => i.id === id);
+  if (!inst) return;
+  const content = $("modalContent");
+  if (!content) return;
+  content.innerHTML = '' +
+    '<div class="modal-institution-header">' +
+      logoTag(inst, 80) +
+      '<div>' +
+        '<h2>' + escapeHTML(inst.name) + '</h2>' +
+        '<p class="modal-subtitle">' + escapeHTML(inst.abbr) +
+          (inst.city ? ' · ' + escapeHTML(inst.city) : '') +
+          (inst.province ? ', ' + escapeHTML(inst.province) : '') +
+        '</p>' +
+      '</div>' +
+    '</div>' +
+    '<div class="modal-section">' +
+      '<h4>About</h4>' +
+      '<p>' + escapeHTML(inst.description) + '</p>' +
+    '</div>' +
+    '<div class="modal-section modal-grid">' +
+      '<div><label>Application Open</label><span>' + escapeHTML(inst.appOpenDate || "—") + '</span></div>' +
+      '<div><label>Application Close</label><span>' + escapeHTML(inst.appCloseDate || "—") + '</span></div>' +
+      '<div><label>Application Fee</label><span>' + escapeHTML(inst.appFee || "—") + '</span></div>' +
+    '</div>' +
+    '<div class="modal-actions">' +
+      '<a class="btn btn-apply" href="' + escapeHTML(inst.appUrl || inst.website || "#") + '"' +
+        (inst.appUrl ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
+        '<i class="fas fa-paper-plane"></i> Apply Now' +
+      '</a>' +
+      '<button class="btn btn-muted" data-campus="' + inst.id + '">' +
+        '<i class="fas fa-camera"></i> View Campus' +
+      '</button>' +
+      '<a class="btn btn-details" href="' + escapeHTML(inst.website || "#") + '"' +
+        (inst.website ? ' target="_blank" rel="noopener noreferrer"' : '') + '>' +
+        '<i class="fas fa-globe"></i> Website' +
+      '</a>' +
+    '</div>';
+  const campusBtn = content.querySelector("[data-campus]");
+  if (campusBtn) {
+    campusBtn.addEventListener("click", () => {
+      $("detailModal").classList.remove("show");
+      openCampusModal(inst.id);
+    });
+  }
+  $("detailModal").classList.add("show");
+}
+
+// ---------- CAMPUS GALLERY ----------
+function openCampusModal(id) {
+  const inst = INSTITUTIONS.find(i => i.id === id);
+  if (!inst) return;
+  $("campusModalTitle").innerHTML =
+    '<i class="fas fa-images" style="color:var(--primary-green);"></i> ' + escapeHTML(inst.name) + ' Campus';
+  const grid = $("campusGalleryGrid");
+  const empty = $("campusEmptyState");
+  grid.innerHTML = "";
+  empty.style.display = "none";
+  const abbrClean = (inst.abbr || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const stem = abbrClean + ".CAMP";
+  const exts = ["JPEG","jpeg","JPG","jpg","PNG","png"];
+  const candidates = exts.map(e => assetUrl("campuses/" + stem + "." + e));
+  function attachLightbox(el) {
+    el.addEventListener("click", () => {
+      const lb = document.createElement("div");
+      lb.style.cssText = "position:fixed;inset:0;background:rgba(0,0,0,.95);z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;";
+      const big = document.createElement("img");
+      big.src = el.src;
+      big.alt = el.alt;
+      big.style.cssText = "max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 25px 60px rgba(0,0,0,.8);";
+      lb.appendChild(big);
+      lb.addEventListener("click", () => lb.remove());
+      document.body.appendChild(lb);
+    });
+  }
+  let idx = 0;
+  function tryNext() {
+    if (idx >= candidates.length) { empty.style.display = "block"; return; }
+    const url = candidates[idx++];
+    const img = new Image();
+    img.alt = inst.name + " Campus";
+    img.loading = "lazy";
+    img.style.cursor = "pointer";
+    img.onload = () => { grid.appendChild(img); attachLightbox(img); empty.style.display = "none"; };
+    img.onerror = tryNext;
+    img.src = url;
+  }
+  tryNext();
+  $("campusModal").classList.add("show");
+}
+
+// ---------- SEARCH ----------
+function initSearch() {
+  const input = $("topSearch");
+  const box = $("searchAutocomplete");
+  if (!input || !box) return;
+  input.addEventListener("input", () => {
+    const q = input.value.toLowerCase().trim();
+    box.innerHTML = "";
+    if (!q) { box.style.display = "none"; searchFilter = ""; renderInstitutions(); return; }
+    const matches = INSTITUTIONS.filter(i =>
+      (i.name || "").toLowerCase().indexOf(q) !== -1 ||
+      (i.abbr || "").toLowerCase().indexOf(q) !== -1
+    ).slice(0, 6);
+    if (!matches.length) { box.style.display = "none"; return; }
+    box.innerHTML = matches.map(inst => '' +
+      '<div class="autocomplete-item" data-id="' + inst.id + '" data-name="' + escapeHTML(inst.name) + '"' +
+        ' style="padding:12px 16px;cursor:pointer;border-bottom:1px solid var(--border-dark);display:flex;align-items:center;gap:12px;color:var(--text-primary);">' +
+        logoTag(inst, 28) +
+        '<div>' +
+          '<div style="font-weight:600;font-size:0.9rem;color:var(--text-primary);">' + escapeHTML(inst.name) + '</div>' +
+          '<div style="font-size:0.75rem;color:var(--text-secondary);">' + escapeHTML(inst.abbr) + ' · ' + escapeHTML(inst.province) + '</div>' +
+        '</div>' +
+      '</div>'
+    ).join("");
+    box.style.display = "block";
+    box.querySelectorAll(".autocomplete-item").forEach(el => {
+      el.addEventListener("mouseenter", () => el.style.background = "var(--surface-2)");
+      el.addEventListener("mouseleave", () => el.style.background = "transparent");
+      el.addEventListener("click", () => {
+        input.value = el.dataset.name;
+        box.style.display = "none";
+        searchFilter = el.dataset.name;
+        activeTab = "all";
+        provinceFilter = "";
+        $$all("#tabContainer .tab").forEach(t => t.classList.remove("active"));
+        const firstTab = document.querySelector("#tabContainer .tab");
+        if (firstTab) firstTab.classList.add("active");
+        const prov = $("provinceFilter");
+        if (prov) prov.value = "";
+        renderInstitutions();
+        const dir = $("directory");
+        if (dir) dir.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+  });
+  document.addEventListener("click", (e) => {
+    if (!input.contains(e.target) && !box.contains(e.target)) box.style.display = "none";
+  });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      const first = box.querySelector(".autocomplete-item");
+      if (first && box.style.display === "block") first.click();
+      else {
+        searchFilter = input.value.trim();
+        renderInstitutions();
+        const dir = $("directory");
+        if (dir) dir.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+  });
+}
+
+// ---------- DIRECTORY CONTROLS ----------
+function initDirectoryControls() {
+  $$all("#tabContainer .tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      $$all("#tabContainer .tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      activeTab = tab.dataset.tab;
+      searchFilter = "";
+      const input = $("topSearch");
+      if (input) input.value = "";
+      renderInstitutions();
+    });
+  });
+  const prov = $("provinceFilter");
+  if (prov) {
+    prov.addEventListener("change", () => {
+      provinceFilter = prov.value;
+      renderInstitutions();
+    });
+  }
+}
+
+// ---------- MODALS ----------
+function initModals() {
+  ["detailModal","campusModal","developerModal"].forEach(id => {
+    const modal = $(id);
+    if (!modal) return;
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("show");
+    });
+  });
+  const wire = (btnId, modalId) => {
+    const btn = $(btnId);
+    if (btn) btn.addEventListener("click", () => $(modalId).classList.remove("show"));
+  };
+  wire("modalClose", "detailModal");
+  wire("campusModalClose", "campusModal");
+  wire("developerModalClose", "developerModal");
+  wire("developerModalCancel", "developerModal");
+  const devLink = $("developerLink");
+  if (devLink) {
+    devLink.addEventListener("click", (e) => {
+      e.preventDefault();
+      $("developerModal").classList.add("show");
+    });
+  }
+}
+
+// ---------- NAVIGATION ----------
+function scrollToSection(id) {
+  const el = $(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function initNavigation() {
+  $$all(".left-sidebar .nav-item").forEach(link => {
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      scrollToSection(link.dataset.section);
+    });
+  });
+  $$all(".mobile-nav-item[data-target]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      $$all(".mobile-nav-item").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      scrollToSection(btn.dataset.target);
+    });
+  });
+  const drawer = $("mobileDrawer");
+  const overlay = $("mobileDrawerOverlay");
+  const openDrawer = () => {
+    if (drawer) { drawer.classList.add("open"); drawer.setAttribute("aria-hidden","false"); }
+    if (overlay) overlay.classList.add("show");
+  };
+  const closeDrawer = () => {
+    if (drawer) { drawer.classList.remove("open"); drawer.setAttribute("aria-hidden","true"); }
+    if (overlay) overlay.classList.remove("show");
+  };
+  const moreBtn = $("mobileNavMore");
+  if (moreBtn) moreBtn.addEventListener("click", openDrawer);
+  const closeBtn = $("mobileDrawerClose");
+  if (closeBtn) closeBtn.addEventListener("click", closeDrawer);
+  if (overlay) overlay.addEventListener("click", closeDrawer);
+  $$all(".mobile-drawer-item[data-target]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      scrollToSection(btn.dataset.target);
+      closeDrawer();
+    });
+  });
+  const homeBtn = $("floatingHomeBtn");
+  if (homeBtn) homeBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+  const sections = $$all("main section[id]");
+  const navLinks = $$all(".left-sidebar .nav-item");
+  if (sections.length && navLinks.length && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const id = entry.target.id;
+          navLinks.forEach(link => {
+            link.classList.toggle("active", link.dataset.section === id);
+          });
+        }
+      });
+    }, { root: null, rootMargin: "-90px 0px -55% 0px", threshold: 0 });
+    sections.forEach(s => observer.observe(s));
+  }
+}
+
+// ---------- INIT ----------
+document.addEventListener("DOMContentLoaded", () => {
+  renderInstitutions();
+  initDirectoryControls();
+  initSearch();
+  initModals();
+  initNavigation();
+});
+</script>
+</body>
+</html>
