@@ -233,23 +233,68 @@ function escapeHTML(s) {
     .replace(/'/g, "&#039;");
 }
 
+// Single source of truth for where assets live.
+// index.html sets window.APP_BASE_URL = origin + pathname (without the file).
+// Falls back to origin + "/" if not set.
+function getBaseURL() {
+  return window.APP_BASE_URL || (window.location.origin + "/");
+}
 
+// Build the absolute URL for a relative asset (e.g. "uct.jpeg" -> ".../uct.jpeg").
+// Strips any leading slash so we never double-slash.
+function assetUrl(relPath) {
+  const clean = String(relPath || "").replace(/^\/+/, "");
+  return getBaseURL() + clean;
+}
+
+// Build a list of candidate URLs for a logo file, trying common extensions
+// in case the file on disk uses a different casing than the data says.
+function logoSrcCandidates(fileName) {
+  const raw = (fileName || "").trim();
+  if (!raw) return [assetUrl(LOGO_FALLBACK)];
+
+  const base = assetUrl(raw);
+  const candidates = [base];
+
+  // If no extension or mixed-case extension, try common variants.
+  const m = raw.match(/^(.+?)\.([A-Za-z0-9]+)$/);
+  if (m) {
+    const stem = m[1];
+    const exts = ["jpeg", "jpg", "png", "webp", "JPEG", "JPG", "PNG", "WEBP"];
+    exts.forEach(ext => {
+      const url = assetUrl(`${stem}.${ext}`);
+      if (!candidates.includes(url)) candidates.push(url);
+    });
+  } else {
+    ["jpeg", "jpg", "png"].forEach(ext => candidates.push(assetUrl(`${raw}.${ext}`)));
+  }
+
+  candidates.push(assetUrl(LOGO_FALLBACK));
+  return candidates;
+}
+
+// Inline <img> for an institution logo with progressive fallbacks.
+// We render with the first candidate and an onerror chain that walks the list.
 function logoTag(inst, size = 48) {
-  // 1. Get the exact root URL (e.g., http://127.0.0.1:5500/)
-  const baseURL = window.location.origin + "/";
-  
-  // 2. Clean the filename
-  const fileName = inst.logo ? inst.logo.trim() : LOGO_FALLBACK;
-  
-  // 3. Build the absolute URL
-  const src = baseURL + fileName;
-  const fallbackSrc = baseURL + LOGO_FALLBACK;
-  
+  const candidates = logoSrcCandidates(inst.logo);
+  const primary = candidates[0];
   const alt = `${inst.name || "Institution"} logo`;
-  
-  return `<img class="inst-logo" src="${escapeHTML(src)}" alt="${escapeHTML(alt)}"
-            loading="eager" 
-            onerror="this.onerror=null;this.src='${fallbackSrc}';"
+
+  // Inline handler: on each error, advance to the next candidate.
+  // We stash the candidate list on the element via a data attribute so the
+  // handler doesn't need to close over the list in the HTML string.
+  const chain = candidates.slice(1).map(escapeHTML).join("|");
+
+  return `<img class="inst-logo" src="${escapeHTML(primary)}" alt="${escapeHTML(alt)}"
+            loading="eager"
+            data-fallbacks="${chain}"
+            onerror="(function(el){
+              var list=(el.getAttribute('data-fallbacks')||'').split('|').filter(Boolean);
+              if(!list.length){el.onerror=null;return;}
+              var next=list.shift();
+              el.setAttribute('data-fallbacks', list.join('|'));
+              el.src=next;
+            })(this);"
             style="width:${size}px;height:${size}px; object-fit: contain;">`;
 }
 
@@ -348,7 +393,7 @@ function renderInstitutions() {
   grid.querySelectorAll("[data-details]").forEach(btn => {
     btn.addEventListener("click", () => openDetailModal(btn.dataset.details));
   });
-  
+
   grid.querySelectorAll("[data-campus]").forEach(btn => {
     btn.addEventListener("click", () => openCampusModal(btn.dataset.campus));
   });
@@ -405,48 +450,75 @@ function openDetailModal(id) {
 
 // ============================================================
 // CAMPUS GALLERY MODAL
+// Loads campuses/ABBR.CAMP.JPEG  (e.g. campuses/UCT.CAMP.JPEG)
+// Falls back through common extension casings, then shows empty state.
 // ============================================================
 function openCampusModal(id) {
-    const inst = getAllInstitutions().find(i => String(i.id) === String(id));
-    if (!inst) return;
-    
-    $("campusModalTitle").innerHTML = `<i class="fas fa-images" style="color:var(--gold-dark);"></i> ${escapeHTML(inst.name)} Campus`;
-    
-    const grid = $("campusGalleryGrid");
-    const emptyState = $("campusEmptyState");
-    grid.innerHTML = "";
-    
-    const maxImages = 4;
-    let imagesLoaded = 0;
-    const abbrClean = (inst.abbr || "").toLowerCase().replace(/[^a-z0-9]/g, "");
-    const baseURL = window.location.origin + window.location.pathname.replace(/\/[^\/]*$/, '/');
-    
-    for (let i = 1; i <= maxImages; i++) {
-        const imgSrc = `${baseURL}campuses/campus-${abbrClean}${i > 1 ? "-" + i : ""}.jpeg`;
-        
-        const img = document.createElement("img");
-        img.src = imgSrc;
-        img.alt = `${inst.name} Campus Photo ${i}`;
-        img.loading = "lazy";
-        
-        img.onload = () => {
-            imagesLoaded++;
-            grid.appendChild(img);
-            emptyState.style.display = "none";
-        };
-        img.onerror = () => {};
-    }
-    
-    setTimeout(() => {
-        if (imagesLoaded === 0) {
-            grid.innerHTML = "";
-            emptyState.style.display = "block";
-        } else {
-            emptyState.style.display = "none";
-        }
-    }, 500);
+  const inst = getAllInstitutions().find(i => String(i.id) === String(id));
+  if (!inst) return;
 
-    $("campusModal").classList.add("show");
+  $("campusModalTitle").innerHTML =
+    `<i class="fas fa-images" style="color:var(--gold-dark);"></i> ${escapeHTML(inst.name)} Campus`;
+
+  const grid = $("campusGalleryGrid");
+  const emptyState = $("campusEmptyState");
+  grid.innerHTML = "";
+  emptyState.style.display = "none";
+
+  // Build ABBR: "Wits" -> "WITS", "U.K.Z.N" -> "UKZN"
+  const abbrRaw = (inst.abbr || inst.abbreviation || "").toString().trim();
+  const abbrUpper = abbrRaw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+  // Candidate list in priority order.
+  const stem = `${abbrUpper}.CAMP`;
+  const exts = ["JPEG", "jpeg", "JPG", "jpg", "PNG", "png"];
+  const candidates = exts.map(ext => assetUrl(`campuses/${stem}.${ext}`));
+
+  // Lightbox for full-size view
+  function attachLightbox(el) {
+    el.addEventListener("click", () => {
+      const lb = document.createElement("div");
+      lb.style.cssText =
+        "position:fixed;inset:0;background:rgba(15,23,42,.9);z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;cursor:zoom-out;";
+      const big = document.createElement("img");
+      big.src = el.src;
+      big.alt = el.alt;
+      big.style.cssText =
+        "max-width:100%;max-height:100%;border-radius:12px;box-shadow:0 25px 60px rgba(0,0,0,.5);";
+      lb.appendChild(big);
+      lb.addEventListener("click", () => lb.remove());
+      document.body.appendChild(lb);
+    });
+  }
+
+  function tryLoad(index) {
+    if (index >= candidates.length) {
+      grid.innerHTML = "";
+      emptyState.style.display = "block";
+      return;
+    }
+
+    const test = new Image();
+    test.alt = `${inst.name} Campus`;
+    test.loading = "lazy";
+    test.style.cursor = "pointer";
+
+    test.onload = () => {
+      grid.appendChild(test);
+      attachLightbox(test);
+      emptyState.style.display = "none";
+    };
+
+    test.onerror = () => {
+      tryLoad(index + 1);
+    };
+
+    test.src = candidates[index];
+  }
+
+  tryLoad(0);
+
+  $("campusModal").classList.add("show");
 }
 
 // ============================================================
@@ -462,7 +534,7 @@ function initSearch() {
     searchInput.addEventListener("input", (e) => {
         const query = e.target.value.toLowerCase().trim();
         autocompleteBox.innerHTML = "";
-        
+
         if (!query) {
             autocompleteBox.style.display = "none";
             searchFilter = "";
@@ -470,8 +542,8 @@ function initSearch() {
             return;
         }
 
-        const matches = getAllInstitutions().filter(inst => 
-            (inst.name || "").toLowerCase().includes(query) || 
+        const matches = getAllInstitutions().filter(inst =>
+            (inst.name || "").toLowerCase().includes(query) ||
             (inst.abbr || "").toLowerCase().includes(query)
         ).slice(0, 6);
 
@@ -481,9 +553,9 @@ function initSearch() {
         }
 
         autocompleteBox.innerHTML = matches.map(inst => `
-            <div style="padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; gap: 12px;" 
-                 class="autocomplete-item" 
-                 onmouseover="this.style.background='var(--bg-body)'" 
+            <div style="padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; gap: 12px;"
+                 class="autocomplete-item"
+                 onmouseover="this.style.background='var(--bg-body)'"
                  onmouseout="this.style.background='transparent'"
                  onclick="selectSearchResult('${escapeHTML(String(inst.id))}', '${escapeHTML(inst.name)}')">
                 ${logoTag(inst, 28)}
@@ -527,11 +599,11 @@ window.selectSearchResult = function(id, name) {
 
     if (searchInput) searchInput.value = name;
     if (autocompleteBox) autocompleteBox.style.display = "none";
-    
+
     searchFilter = name;
     activeTab = "all";
     provinceFilter = "";
-    
+
     $$all("#tabContainer .tab").forEach(t => t.classList.remove("active"));
     $$all("#tabContainer .tab")[0]?.classList.add("active");
     const provSelect = $("provinceFilter");
@@ -558,10 +630,10 @@ function initDirectory() {
       $$all("#tabContainer .tab").forEach(t => t.classList.remove("active"));
       tab.classList.add("active");
       activeTab = tab.dataset.tab;
-      
+
       searchFilter = "";
       if ($("topSearch")) $("topSearch").value = "";
-      
+
       renderInstitutions();
     });
   });
@@ -608,16 +680,13 @@ function scrollToSection(sectionId) {
 }
 
 function initNavigation() {
-  // Sidebar click handling
   $$all(".left-sidebar .nav-item").forEach(link => {
     link.addEventListener("click", (e) => {
       e.preventDefault();
-      // Don't instantly highlight here, let the scrollspy handle it as the page scrolls.
       scrollToSection(link.dataset.section);
     });
   });
 
-  // Mobile Nav
   $$all(".mobile-nav-item[data-target]").forEach(btn => {
     btn.addEventListener("click", () => {
       $$all(".mobile-nav-item").forEach(b => b.classList.remove("active"));
@@ -653,14 +722,13 @@ function initNavigation() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
-  // SCROLLSPY (Automatically highlight nav based on scroll)
   const sections = $$all('main section[id]');
   const navLinks = $$all('.left-sidebar .nav-item');
-  
+
   if (sections.length > 0 && navLinks.length > 0) {
       const observerOptions = {
           root: null,
-          rootMargin: '-100px 0px -60% 0px', // Adjusts the trigger point
+          rootMargin: '-100px 0px -60% 0px',
           threshold: 0
       };
 
