@@ -1,75 +1,129 @@
 // auth-service.js
-// Modular student authentication service for MyTertiary ZA.
-// Reuses the shared Firebase app exported by firebase-config.js — no duplicate config.
-
 import { auth, db } from "./firebase-config.js";
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  signInWithPopup,
+  GoogleAuthProvider,
+  sendPasswordResetEmail,
   signOut,
   onAuthStateChanged,
-  updateProfile
+  setPersistence,
+  browserLocalPersistence
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
-  doc, setDoc, getDoc, updateDoc, serverTimestamp
+  doc, getDoc, setDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
-/**
- * Register a new student.
- * Creates a Firebase Auth user AND a Firestore users/{uid} profile.
- * The password is NEVER stored in Firestore.
- */
+/* ============================================================
+   FOREVER SESSION SETUP
+   - LOCAL persistence: survives browser close + device restart
+   - No idle timeout
+   - Background token refresh every 50 minutes
+   ============================================================ */
+let _persistenceReady = setPersistence(auth, browserLocalPersistence).catch(err => {
+  console.warn("[auth] Could not set LOCAL persistence:", err.message);
+});
+
+// Token refresh heartbeat — runs while the page is open.
+// Keeps the ID token fresh; refresh token itself never expires.
+let _refreshTimer = null;
+function startTokenRefreshLoop() {
+  if (_refreshTimer) clearInterval(_refreshTimer);
+  _refreshTimer = setInterval(async () => {
+    if (!auth.currentUser) return;
+    try {
+      await auth.currentUser.getIdToken(true);
+      // console.debug("[auth] token refreshed");
+    } catch (e) {
+      // Token invalid (password changed, account disabled, etc.) — user will be signed out naturally
+    }
+  }, 50 * 60 * 1000); // 50 min
+}
+onAuthStateChanged(auth, (user) => {
+  if (user) startTokenRefreshLoop();
+  else if (_refreshTimer) { clearInterval(_refreshTimer); _refreshTimer = null; }
+});
+
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
+
+/* ---------- Email / password ---------- */
+
 export async function registerStudent({ firstName, lastName, email, password }) {
-  const cleanEmail = String(email || "").trim().toLowerCase();
-  const cleanFirst = String(firstName || "").trim();
-  const cleanLast  = String(lastName  || "").trim();
+  await _persistenceReady;
+  const cred = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  const uid = cred.user.uid;
 
-  const cred = await createUserWithEmailAndPassword(auth, cleanEmail, password);
-  const user = cred.user;
-
-  await setDoc(doc(db, "users", user.uid), {
-    firstName: cleanFirst,
-    lastName:  cleanLast,
-    email:     cleanEmail,
-    role:      "student",
+  await setDoc(doc(db, "students", uid), {
+    firstName: firstName.trim(),
+    lastName: lastName.trim(),
+    email: email.trim(),
     createdAt: serverTimestamp(),
-    updatedAt: serverTimestamp()
+    savedInstitutions: [],
+    applications: [],
+    authProvider: "password"
   });
 
-  // Optional: set displayName on the Auth record (cosmetic)
-  try { await updateProfile(user, { displayName: `${cleanFirst} ${cleanLast}`.trim() }); } catch (_) {}
+  return cred.user;
+}
+
+export async function loginStudent(email, password) {
+  await _persistenceReady;
+  const cred = await signInWithEmailAndPassword(auth, email.trim(), password);
+  return cred.user;
+}
+
+/* ---------- Google ---------- */
+
+export async function signInWithGoogle() {
+  await _persistenceReady;
+  const cred = await signInWithPopup(auth, googleProvider);
+  const user = cred.user;
+  const uid = user.uid;
+
+  const ref = doc(db, "students", uid);
+  const snap = await getDoc(ref);
+
+  if (!snap.exists()) {
+    const [firstName, ...rest] = (user.displayName || "").trim().split(/\s+/);
+    const lastName = rest.join(" ");
+    await setDoc(ref, {
+      firstName: firstName || "",
+      lastName: lastName || "",
+      email: user.email || "",
+      photoURL: user.photoURL || "",
+      createdAt: serverTimestamp(),
+      savedInstitutions: [],
+      applications: [],
+      authProvider: "google"
+    });
+  }
 
   return user;
 }
 
-/** Sign in an existing student. */
-export async function loginStudent(email, password) {
-  const cred = await signInWithEmailAndPassword(auth, String(email).trim().toLowerCase(), password);
-  return cred.user;
+/* ---------- Password reset ---------- */
+
+export async function sendPasswordReset(email) {
+  await sendPasswordResetEmail(auth, email.trim());
 }
 
-/** Sign out the current user (student or admin — same Auth pool). */
-export async function logoutStudent() {
-  await signOut(auth);
+/* ---------- Session ---------- */
+
+export function logoutStudent() {
+  if (_refreshTimer) { clearInterval(_refreshTimer); _refreshTimer = null; }
+  return signOut(auth);
 }
 
-/** Subscribe to auth state changes. Returns the unsubscribe function. */
 export function watchAuth(callback) {
   return onAuthStateChanged(auth, callback);
 }
 
-/** Get the current user's Firestore profile, or null if not signed in. */
 export async function getCurrentStudentProfile() {
   const user = auth.currentUser;
   if (!user) return null;
-  const snap = await getDoc(doc(db, "users", user.uid));
-  return snap.exists() ? { uid: user.uid, ...snap.data() } : null;
-}
-
-/** Update permitted fields on the current student's own profile. */
-export async function updateStudentProfile(uid, { firstName, lastName }) {
-  const patch = { updatedAt: serverTimestamp() };
-  if (typeof firstName === "string") patch.firstName = firstName.trim();
-  if (typeof lastName  === "string") patch.lastName  = lastName.trim();
-  await updateDoc(doc(db, "users", uid), patch);
+  const snap = await getDoc(doc(db, "students", user.uid));
+  if (!snap.exists()) return null;
+  return { uid: user.uid, email: user.email, ...snap.data() };
 }
