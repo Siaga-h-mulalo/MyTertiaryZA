@@ -164,12 +164,12 @@ body.is-guest .signed-only { display: none !important; }
 body.is-signed-in .guest-only { display: none !important; }
 
 /* ============================================================
-   WELCOME HERO OVER aplpic.jpeg — GUEST ONLY
+   WELCOME HERO OVER aplpic.jpeg — SLOGAN + SIDEWAYS NEWS TICKER
    ============================================================ */
 .welcome-hero {
   position: relative;
   width: 100%;
-  min-height: 460px;
+  min-height: 440px;
   border-radius: var(--radius-xl);
   overflow: hidden;
   box-shadow: var(--glass-shadow-strong);
@@ -190,38 +190,123 @@ body.is-signed-in .guest-only { display: none !important; }
   inset: 0;
   background: linear-gradient(
     180deg,
-    rgba(5, 15, 10, 0.42) 0%,
-    rgba(5, 15, 10, 0.60) 50%,
-    rgba(5, 15, 10, 0.76) 100%
+    rgba(5, 15, 10, 0.50) 0%,
+    rgba(5, 15, 10, 0.68) 50%,
+    rgba(5, 15, 10, 0.84) 100%
   );
 }
 .welcome-hero-content {
   position: relative;
   z-index: 2;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: 460px;
-  padding: 32px 24px;
-}
-.gate-card {
+  gap: 20px;
+  min-height: 440px;
+  padding: 32px 20px;
   text-align: center;
-  padding: 28px 24px;
-  background: rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: var(--radius-xl);
-  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
-  max-width: 380px;
-  width: 100%;
-  color: #fff;
 }
-.gate-actions {
+
+/* Slogan over image */
+.hero-slogan {
+  font-family: 'Merriweather', serif;
+  font-weight: 900;
+  font-size: 2rem;
+  line-height: 1.18;
+  color: #fff;
+  letter-spacing: -0.02em;
+  max-width: 560px;
+  text-shadow: 0 3px 18px rgba(0, 0, 0, 0.55);
+}
+.hero-slogan .slogan-accent {
+  color: var(--green-bright);
+}
+
+/* Sideways News Taper / Ticker */
+.news-ticker-wrap {
+  width: 100%;
+  max-width: 560px;
   display: flex;
+  align-items: center;
   gap: 10px;
-  justify-content: center;
-  flex-wrap: wrap;
+  background: rgba(15, 23, 42, 0.58);
+  backdrop-filter: blur(14px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 99px;
+  padding: 6px 8px 6px 10px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.news-ticker-badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--primary-green);
+  color: #fff;
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.news-ticker-badge i { font-size: 0.68rem; }
+
+.news-ticker-viewport {
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+  height: 24px;
+  mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
+}
+.news-ticker-track {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  white-space: nowrap;
+  width: max-content;
+  height: 100%;
+  animation: tickerScroll 28s linear infinite;
+}
+.news-ticker-wrap:hover .news-ticker-track,
+.news-ticker-wrap:active .news-ticker-track {
+  animation-play-state: paused;
+}
+@keyframes tickerScroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+.ticker-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: rgba(255, 255, 255, 0.94);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+.ticker-item:hover { color: var(--green-bright); }
+.ticker-item .dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green-bright);
+  flex-shrink: 0;
+}
+.ticker-item strong { color: #fff; font-weight: 700; }
+.ticker-item .ticker-tag {
+  font-size: 0.66rem;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 700;
 }
 
 /* ============================================================
@@ -1257,6 +1342,7 @@ footer {
   .carousel-arrows { display: none; }
   .welcome-hero { min-height: 400px; }
   .welcome-hero-content { min-height: 400px; padding: 24px 18px; }
+  .hero-slogan { font-size: 1.6rem; }
 }
 @media (max-width: 600px) {
   .institution-card { flex: 0 0 84%; width: 84%; }
@@ -1279,7 +1365,11 @@ footer {
   .splash-title { font-size: 1.5rem; }
   .splash-tagline { font-size: 0.85rem; }
   .welcome-hero { min-height: 360px; }
-  .welcome-hero-content { min-height: 360px; padding: 20px 14px; }
+  .welcome-hero-content { min-height: 360px; padding: 20px 14px; gap: 16px; }
+  .hero-slogan { font-size: 1.35rem; }
+  .news-ticker-wrap { padding: 5px 6px 5px 8px; gap: 8px; }
+  .news-ticker-badge { font-size: 0.6rem; padding: 3px 8px; }
+  .ticker-item { font-size: 0.74rem; }
 }
 
 @media (max-width: 768px) {
@@ -1314,7 +1404,8 @@ footer {
   .institution-card-actions .row { gap: 8px; }
 
   .welcome-hero { min-height: 360px; border-radius: var(--radius-lg); }
-  .welcome-hero-content { min-height: 360px; padding: 18px 14px; }
+  .welcome-hero-content { min-height: 360px; padding: 18px 14px; gap: 16px; }
+  .hero-slogan { font-size: 1.32rem; }
 
   .mobile-bottom-nav {
     display: flex;
@@ -1456,17 +1547,20 @@ footer {
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-      <!-- GUEST WELCOME HERO — on top of aplpic.jpeg, SIGN IN button only -->
+      <!-- GUEST WELCOME HERO — Slogan + Sideways News Taper over aplpic.jpeg -->
       <section id="guestWelcome" class="welcome-hero guest-only" aria-label="Welcome to MyTertiary ZA">
         <img class="welcome-hero-img" src="aplpic.jpeg" alt="MyTertiary ZA Welcome"
              onerror="this.style.display='none';">
         <div class="welcome-hero-overlay"></div>
         <div class="welcome-hero-content">
-          <div class="gate-card">
-            <div class="gate-actions">
-              <a href="student-login.html" class="btn btn-green" style="padding: 14px 32px; font-size: 0.95rem;">
-                <i class="fas fa-right-to-bracket"></i> Sign In
-              </a>
+          <h1 class="hero-slogan">Your Tertiary Journey <span class="slogan-accent">Begins Here!</span></h1>
+
+          <div class="news-ticker-wrap" aria-label="Latest updates">
+            <span class="news-ticker-badge"><i class="fas fa-bolt"></i> News</span>
+            <div class="news-ticker-viewport">
+              <div class="news-ticker-track" id="welcomeTickerTrack">
+                <!-- Populated dynamically by JS -->
+              </div>
             </div>
           </div>
         </div>
@@ -2162,6 +2256,89 @@ function updateStats() {
   if (cEl) cEl.textContent = cols;
 }
 
+/* ============================================================
+   SIDEWAYS NEWS TAPER (TICKER)
+   Populated from live announcements + institution details
+   ============================================================ */
+function renderWelcomeTicker() {
+  const track = $("welcomeTickerTrack");
+  if (!track) return;
+
+  const items = [];
+
+  // 1. Live announcements if available
+  const anns = (window.MyTertiaryData && window.MyTertiaryData.announcements) || [];
+  anns.slice(0, 4).forEach(a => {
+    if (a.title || a.description) {
+      items.push({
+        tag: a.date || "Update",
+        title: a.title || "",
+        text: a.description || "",
+        id: null
+      });
+    }
+  });
+
+  // 2. Dynamic institution details (applications open, provinces, NSFAS, etc.)
+  const list = allInstitutions();
+  const openCount = list.filter(i => i.appUrl).length;
+  items.push({
+    tag: "Directory",
+    title: openCount + "+ institutions",
+    text: "Direct application links available",
+    id: list[0] ? list[0].id : null
+  });
+  items.push({
+    tag: "NSFAS",
+    title: "Applications 18 Sep – 31 Oct",
+    text: "Household income R350,000 or less",
+    id: null
+  });
+  items.push({
+    tag: "Provinces",
+    title: "All 9 SA Provinces",
+    text: "Filter by Eastern Cape, Gauteng, Western Cape & more",
+    id: null
+  });
+  list.filter(i => i.appCloseDate).slice(0, 5).forEach(inst => {
+    items.push({
+      tag: inst.abbr || inst.type,
+      title: inst.name,
+      text: "Closes " + inst.appCloseDate,
+      id: inst.id
+    });
+  });
+
+  // Default items if nothing else
+  if (!items.length) {
+    items.push({ tag: "Welcome", title: "MyTertiary ZA", text: "Your Tertiary Journey Begins Here!", id: null });
+  }
+
+  // Duplicate the list so the -50% translate loop is seamless
+  const doubled = items.concat(items);
+
+  track.innerHTML = doubled.map(item => {
+    const detail = [item.title, item.text].filter(Boolean).join(" · ");
+    return '<span class="ticker-item" data-id="' + (item.id != null ? escapeHTML(String(item.id)) : "") + '">' +
+      '<span class="dot"></span>' +
+      '<span class="ticker-tag">' + escapeHTML(item.tag) + '</span>' +
+      '<strong>' + escapeHTML(detail) + '</strong>' +
+    '</span>';
+  }).join("");
+
+  // Clicking a ticker item with an institution ID sends user to sign in (if guest) or opens details
+  track.querySelectorAll(".ticker-item").forEach(el => {
+    el.addEventListener("click", () => {
+      const id = el.dataset.id;
+      if (!isSignedIn) {
+        window.location.href = "student-login.html";
+        return;
+      }
+      if (id) openDetailModal(id);
+    });
+  });
+}
+
 function updateCarouselState() {
   const grid = $("cardGrid");
   const wrap = $("carouselWrap");
@@ -2625,11 +2802,13 @@ document.addEventListener("DOMContentLoaded", () => {
   initNavigation();
   initCarouselControls();
   updateStats();
+  renderWelcomeTicker();
   applyAuthState(false);
   window.addEventListener("load", updateCarouselState);
 
   window.addEventListener("mytertiary:data-ready", () => {
     updateStats();
+    renderWelcomeTicker();
     if (isSignedIn) {
       renderInstitutions();
       renderAnnouncements();
