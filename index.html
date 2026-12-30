@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<title>MyTertiary ZA | Your University Journey Starts Here!</title>
+<title>MyTertiary ZA | Your Tertiary Journey Begins Here!</title>
 <link rel="icon" type="image/png" href="mytertiaryza-favicon.png">
 <meta name="description" content="MyTertiary ZA helps South African students find universities, colleges, applications, NSFAS information, matric results, APS guidance and tertiary study opportunities in one place." />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://mytertiaryza.co.za/" />
 
-<meta property="og:title" content="MyTertiary ZA | Your University Journey Starts Here!" />
+<meta property="og:title" content="MyTertiary ZA | Your Tertiary Journey Begins Here!" />
 <meta property="og:description" content="Find South African universities, colleges, applications, NSFAS information, matric results, APS guidance and tertiary study opportunities." />
 <meta property="og:url" content="https://mytertiaryza.co.za/" />
 <meta property="og:type" content="website" />
@@ -1208,7 +1208,7 @@ footer {
          onerror="this.onerror=null;this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2316A637%22/><text x=%2232%22 y=%2242%22 font-family=%22Arial%22 font-size=%2228%22 font-weight=%22900%22 fill=%22white%22 text-anchor=%22middle%22>MT</text></svg>';">
   </div>
   <div class="splash-title">MyTertiary <span class="flag-sa">ZA</span></div>
-  <div class="splash-tagline">Your University Journey Starts Here!</div>
+  <div class="splash-tagline">Your Tertiary Journey Begins Here!</div>
   <div class="splash-loader" aria-hidden="true"></div>
 </div>
 
@@ -1246,11 +1246,11 @@ footer {
     <main class="main-content">
 
       <section class="cover-banner" aria-label="MyTertiary ZA cover">
-        <img src="webcov.jpeg" alt="MyTertiary ZA — Your University Journey Starts Here" loading="eager"
+        <img src="webcov.jpeg" alt="MyTertiary ZA — Your Tertiary Journey Begins Here!" loading="eager"
              onerror="this.style.display='none';">
         <div class="cover-banner-overlay">
           <span class="cover-tag"><i class="fas fa-graduation-cap"></i> South Africa's Tertiary Education Platform</span>
-          <h1>Your University Journey Starts Here!</h1>
+          <h1>Your Tertiary Journey Begins Here!</h1>
           <p>Explore universities, discover qualifications, understand admission requirements, and access official application portals — all in one place.</p>
         </div>
       </section>
@@ -1449,7 +1449,7 @@ footer {
     <div class="footer-inner">
       <div class="footer-brand">
         <strong>MyTertiary <span class="flag-sa">ZA</span></strong>
-        <span class="tagline">Your University Journey Starts Here!</span>
+        <span class="tagline">Your Tertiary Journey Begins Here!</span>
       </div>
       <div class="footer-links">
         <a href="#directory"><i class="fas fa-university"></i> Universities</a>
@@ -1688,27 +1688,18 @@ function escapeHTML(s) {
 }
 
 /* ============================================================
-   LOGO / ASSET RESOLUTION — fixed for public web
-   - Absolute http(s) URLs (admin uploads) are used as-is
-   - Relative filenames resolve against the site root
-   - Automatic extension fallback: .jpeg → .jpg → .png → .webp → .JPEG → …
-   - Final fallback: mytertiaryza-favicon.png → inline MT SVG
+   LOCAL FOLDER LOGO RESOLUTION
+   Logos always come from local pictures next to index.html
    ============================================================ */
 const APP_BASE_URL = (function () {
   try { return new URL(".", window.location.href).href; }
   catch (e) { return window.location.origin + "/"; }
 })();
 
-function isAbsoluteUrl(s) {
-  return /^https?:\/\//i.test(s) || /^data:/i.test(s) || /^\/\//.test(s);
-}
-
 function assetUrl(rel) {
-  const r = String(rel || "").trim();
-  if (!r) return "";
-  if (isAbsoluteUrl(r)) return r;
-  // Strip leading slash so we don't double-slash on root
-  return APP_BASE_URL + r.replace(/^\/+/, "");
+  const clean = String(rel || "").trim().replace(/^\/+/, "");
+  if (!clean) return "";
+  return APP_BASE_URL + clean;
 }
 
 const FAVICON_URL = assetUrl("mytertiaryza-favicon.png");
@@ -1719,34 +1710,67 @@ const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
   '</svg>'
 );
 
-function candidatesFor(fileName) {
-  const raw = String(fileName || "").trim();
+// Derive a local file stem from an institution's abbreviation or name.
+// e.g. "Wits" -> "wits", "UCT" -> "uct", "University of Cape Town" -> "uct" (via abbr)
+function deriveLocalStem(inst) {
+  const abbr = String(inst.abbr || "").trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  if (abbr) return abbr;
+  const name = String(inst.name || "").trim().toLowerCase();
+  if (name.indexOf("cape town") !== -1) return "uct";
+  if (name.indexOf("witwatersrand") !== -1) return "wits";
+  if (name.indexOf("pretoria") !== -1) return "up";
+  if (name.indexOf("stellenbosch") !== -1) return "sun";
+  if (name.indexOf("johannesburg") !== -1) return "uj";
+  if (name.indexOf("kzn") !== -1 || name.indexOf("kwazulu") !== -1) return "ukzn";
+  if (name.indexOf("free state") !== -1) return "ufs";
+  if (name.indexOf("north-west") !== -1) return "nwu";
+  if (name.indexOf("western cape") !== -1) return "uwc";
+  if (name.indexOf("rhodes") !== -1) return "ru";
+  if (name.indexOf("unisa") !== -1) return "unisa";
+  if (name.indexOf("limpopo") !== -1) return "ul";
+  if (name.indexOf("venda") !== -1) return "univen";
+  if (name.indexOf("zululand") !== -1) return "unizulu";
+  if (name.indexOf("fort hare") !== -1) return "ufh";
+  if (name.indexOf("walter sisulu") !== -1) return "wsu";
+  if (name.indexOf("mpumalanga") !== -1) return "ump";
+  if (name.indexOf("sol plaatje") !== -1) return "spu";
+  if (name.indexOf("central university") !== -1) return "cut";
+  if (name.indexOf("vaal") !== -1) return "vut";
+  if (name.indexOf("tshwane") !== -1) return "tut";
+  if (name.indexOf("durban") !== -1) return "dut";
+  if (name.indexOf("mangosuthu") !== -1) return "mut";
+  if (name.indexOf("cape peninsula") !== -1) return "cput";
+  if (name.indexOf("sefako") !== -1) return "smu";
+  if (name.indexOf("nelson mandela") !== -1) return "nmu";
+  return "";
+}
 
-  if (!raw) {
-    return [FAVICON_URL, FALLBACK_SVG];
-  }
-
-  // Admin-uploaded absolute URL — use it directly, fall back to favicon
-  if (isAbsoluteUrl(raw)) {
-    return [raw, FAVICON_URL, FALLBACK_SVG];
-  }
-
-  // Relative filename — build extension variants
+function candidatesFor(inst) {
   const out = [];
   const push = (u) => { if (u && !out.includes(u)) out.push(u); };
 
-  push(assetUrl(raw));
+  // 1. Explicit local filename field (e.g. "uct.jpeg")
+  const rawLogo = String(inst.logo || "").trim();
+  if (rawLogo && !/^https?:\/\//i.test(rawLogo) && !/^data:/i.test(rawLogo)) {
+    push(assetUrl(rawLogo));
+    const m = rawLogo.match(/^(.+?)\.([A-Za-z0-9]+)$/);
+    if (m) {
+      const stem = m[1];
+      ["jpeg", "jpg", "png", "webp", "JPEG", "JPG", "PNG", "WEBP"].forEach(ext => {
+        push(assetUrl(stem + "." + ext));
+      });
+    }
+  }
 
-  const m = raw.match(/^(.+?)\.([A-Za-z0-9]+)$/);
-  if (m) {
-    const stem = m[1];
+  // 2. Derived local stem from abbreviation (e.g. "uct" -> uct.jpeg, uct.jpg, uct.png)
+  const stem = deriveLocalStem(inst);
+  if (stem) {
     ["jpeg", "jpg", "png", "webp", "JPEG", "JPG", "PNG", "WEBP"].forEach(ext => {
       push(assetUrl(stem + "." + ext));
     });
-  } else {
-    ["jpeg", "jpg", "png", "webp"].forEach(ext => push(assetUrl(raw + "." + ext)));
   }
 
+  // 3. Fallback favicon + inline SVG
   push(FAVICON_URL);
   push(FALLBACK_SVG);
   return out;
@@ -1754,13 +1778,13 @@ function candidatesFor(fileName) {
 
 function logoTag(inst, size) {
   size = size || 48;
-  const list = candidatesFor(inst.logo);
+  const list = candidatesFor(inst);
   const primary = list[0];
   const rest = list.slice(1);
   const alt = (inst.name || "Institution") + " logo";
 
   return '<img class="inst-logo" src="' + escapeHTML(primary) + '" alt="' + escapeHTML(alt) + '"' +
-         ' loading="eager" referrerpolicy="no-referrer"' +
+         ' loading="eager"' +
          ' data-fallbacks="' + escapeHTML(rest.join("|")) + '"' +
          ' onerror="(function(el){var l=(el.getAttribute(\'data-fallbacks\')||\'\').split(\'|\').filter(Boolean);if(!l.length){el.onerror=null;return;}var n=l.shift();el.setAttribute(\'data-fallbacks\',l.join(\'|\'));el.src=n;})(this);"' +
          ' style="width:' + size + 'px;height:' + size + 'px;object-fit:contain;">';
@@ -1791,7 +1815,8 @@ function allInstitutions() {
       appFee: u.applicationFee || u.appFee || "",
       status: u.applicationStatus || u.status || "open",
       featured: !!u.featured,
-      logo: u.logo || ""
+      // Ignore remote URLs — logos are always taken from the local folder
+      logo: (u.logo && !/^https?:\/\//i.test(u.logo)) ? u.logo : ""
     }));
   }
 
@@ -2003,7 +2028,6 @@ function openCampusModal(id) {
     const img = new Image();
     img.alt = inst.name + " Campus";
     img.loading = "lazy";
-    img.referrerPolicy = "no-referrer";
     img.style.cursor = "pointer";
     img.onload = () => { grid.appendChild(img); attachLightbox(img); empty.style.display = "none"; };
     img.onerror = tryNext;
