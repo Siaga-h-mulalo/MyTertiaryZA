@@ -8,32 +8,208 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet" />
 <style>
-  :root{--blue:#2563eb;--blue-dark:#1d4ed8;--blue-light:#dbeafe;--navy:#1e3a8a;--gray-900:#0f172a;--gray-500:#64748b;--gray-200:#e2e8f0;--white:#fff;--red:#b91c1c;--green:#15803d;}
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Inter,sans-serif;background:linear-gradient(135deg,#172554 0%,#1e3a8a 55%,#2563eb 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
-  .login-card{background:#fff;border-radius:18px;max-width:440px;width:100%;padding:32px;box-shadow:0 30px 80px rgba(15,23,42,.45)}
-  .brand{text-align:center;margin-bottom:20px}
-  .brand h1{font-family:Merriweather,serif;font-size:1.5rem;color:var(--gray-900)}
-  .brand h1 span{background:linear-gradient(135deg,#007A4B 0%,#007A4B 25%,#FFB612 25%,#FFB612 50%,#DE3831 50%,#DE3831 60%,#002395 60%,#002395 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-  .brand p{color:var(--gray-500);font-size:.8rem;margin-top:6px}
-  .tabs{display:flex;background:#f1f5f9;border-radius:12px;padding:4px;margin-bottom:18px}
-  .tab{flex:1;padding:9px;border:none;background:transparent;border-radius:8px;font-weight:700;font-size:.85rem;color:#64748b;cursor:pointer;transition:.2s}
-  .tab.active{background:#fff;color:var(--blue);box-shadow:0 2px 6px rgba(30,58,138,.1)}
-  .pane{display:none}
-  .pane.active{display:block}
-  .field{margin-bottom:12px}
-  .field label{display:block;font-size:.72rem;font-weight:700;color:#334155;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
-  .field input{width:100%;padding:11px 14px;border:1px solid var(--gray-200);border-radius:10px;font-size:.9rem;outline:none;transition:.2s}
-  .field input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,99,235,.15)}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .btn{width:100%;padding:12px;border:none;border-radius:10px;background:var(--blue);color:#fff;font-weight:800;font-size:.9rem;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:8px}
-  .btn:hover{background:var(--blue-dark)}
-  .btn:disabled{opacity:.6;cursor:not-allowed}
-  .msg{margin-top:12px;padding:10px 14px;border-radius:8px;font-size:.82rem;display:none}
-  .msg.error{background:#fee2e2;color:var(--red);display:block}
-  .msg.ok{background:#dcfce7;color:var(--green);display:block}
-  .back{display:block;text-align:center;margin-top:18px;color:var(--gray-500);font-size:.78rem;text-decoration:none}
-  .back:hover{color:var(--blue)}
+  :root {
+    --primary-green: #16A637;
+    --green-bright: #22C55E;
+    --deep-green: #095D40;
+    --utility-green: #1B5D40;
+    --primary-blue: #1D4ED8;
+    --blue-dark: #1E3A8A;
+    --text-primary: #0A0A0A;
+    --text-secondary: #475569;
+    --text-muted: #64748B;
+    --border: #E2E8F0;
+    --glass-bg: rgba(255, 255, 255, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.75);
+    --glass-blur: blur(20px) saturate(160%);
+    --red: #b91c1c;
+    --green: #15803d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Inter, system-ui, sans-serif;
+    background-color: var(--deep-green);
+    background-image:
+      radial-gradient(circle at 15% 15%, rgba(22, 166, 55, 0.55) 0%, transparent 55%),
+      radial-gradient(circle at 85% 85%, rgba(29, 78, 216, 0.40) 0%, transparent 55%),
+      linear-gradient(160deg, #063f2c 0%, var(--deep-green) 45%, var(--primary-blue) 100%);
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: var(--text-primary);
+  }
+  .login-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    max-width: 440px;
+    width: 100%;
+    padding: 32px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  }
+  .brand { text-align: center; margin-bottom: 20px; }
+  .brand h1 {
+    font-family: Merriweather, serif;
+    font-size: 1.5rem;
+    color: var(--text-primary);
+  }
+  .brand h1 span {
+    background: linear-gradient(135deg,
+      #007A4B 0%, #007A4B 25%,
+      #FFB612 25%, #FFB612 50%,
+      #DE3831 50%, #DE3831 60%,
+      #002395 60%, #002395 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .brand p { color: var(--text-secondary); font-size: 0.8rem; margin-top: 6px; }
+
+  .google-btn {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .google-btn:hover { background: #f8fafc; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.10); }
+  .google-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .google-btn svg { width: 18px; height: 18px; }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0 16px;
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .divider::before,
+  .divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .tabs {
+    display: flex;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 12px;
+    padding: 4px;
+    margin-bottom: 18px;
+  }
+  .tab {
+    flex: 1;
+    padding: 9px;
+    border: none;
+    background: transparent;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .tab.active {
+    background: #fff;
+    color: var(--primary-green);
+    box-shadow: 0 2px 6px rgba(22, 166, 55, 0.15);
+  }
+  .pane { display: none; }
+  .pane.active { display: block; }
+  .field { margin-bottom: 12px; }
+  .field label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 6px;
+  }
+  .field input {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 0.9rem;
+    background: rgba(255, 255, 255, 0.9);
+    outline: none;
+    transition: 0.2s;
+    color: var(--text-primary);
+  }
+  .field input:focus {
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 3px rgba(22, 166, 55, 0.20);
+  }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    border-radius: 10px;
+    background: var(--primary-green);
+    color: #fff;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn:hover { background: var(--green-bright); box-shadow: 0 6px 20px rgba(22, 166, 55, 0.45); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .msg {
+    margin-top: 12px;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    display: none;
+  }
+  .msg.error { background: #fee2e2; color: var(--red); display: block; }
+  .msg.ok { background: #dcfce7; color: var(--green); display: block; }
+
+  .forgot-link {
+    display: block;
+    text-align: right;
+    font-size: 0.78rem;
+    color: var(--primary-green);
+    text-decoration: none;
+    margin: -4px 0 12px;
+    font-weight: 600;
+  }
+  .forgot-link:hover { text-decoration: underline; }
+
+  .back {
+    display: block;
+    text-align: center;
+    margin-top: 18px;
+    color: var(--text-secondary);
+    font-size: 0.78rem;
+    text-decoration: none;
+  }
+  .back:hover { color: var(--primary-green); }
 </style>
 </head>
 <body>
@@ -43,11 +219,26 @@
       <p><i class="fas fa-user-graduate"></i> Student Portal</p>
     </div>
 
+    <!-- Google -->
+    <button class="google-btn" id="googleBtn" type="button">
+      <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      Continue with Google
+    </button>
+
+    <div class="divider">or</div>
+
     <div class="tabs">
       <button class="tab active" data-pane="login" type="button">Sign In</button>
       <button class="tab" data-pane="register" type="button">Create Account</button>
+      <button class="tab" data-pane="reset" type="button">Reset</button>
     </div>
 
+    <!-- Sign In -->
     <form id="loginForm" class="pane active" data-pane="login" autocomplete="on">
       <div class="field">
         <label for="loginEmail">Email</label>
@@ -57,10 +248,12 @@
         <label for="loginPassword">Password</label>
         <input id="loginPassword" type="password" required minlength="6" placeholder="••••••••" />
       </div>
+      <a href="#" class="forgot-link" id="forgotLink">Forgot password?</a>
       <button class="btn" type="submit"><i class="fas fa-right-to-bracket"></i> Sign In</button>
       <div class="msg" id="loginMsg"></div>
     </form>
 
+    <!-- Register -->
     <form id="registerForm" class="pane" data-pane="register" autocomplete="on">
       <div class="row">
         <div class="field">
@@ -82,6 +275,19 @@
       </div>
       <button class="btn" type="submit"><i class="fas fa-user-plus"></i> Create Account</button>
       <div class="msg" id="registerMsg"></div>
+    </form>
+
+    <!-- Reset Password -->
+    <form id="resetForm" class="pane" data-pane="reset" autocomplete="on">
+      <p style="font-size:0.82rem;color:var(--text-secondary);margin-bottom:12px;">
+        Enter the email you signed up with and we'll send you a link to reset your password.
+      </p>
+      <div class="field">
+        <label for="resetEmail">Email</label>
+        <input id="resetEmail" type="email" required placeholder="you@example.com" />
+      </div>
+      <button class="btn" type="submit"><i class="fas fa-paper-plane"></i> Send Reset Link</button>
+      <div class="msg" id="resetMsg"></div>
     </form>
 
     <a href="index.html" class="back"><i class="fas fa-arrow-left"></i> Back to public website</a>
