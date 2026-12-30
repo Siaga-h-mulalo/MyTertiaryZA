@@ -1687,30 +1687,68 @@ function escapeHTML(s) {
     .replace(/'/g, "&#039;");
 }
 
+/* ============================================================
+   LOGO / ASSET RESOLUTION — fixed for public web
+   - Absolute http(s) URLs (admin uploads) are used as-is
+   - Relative filenames resolve against the site root
+   - Automatic extension fallback: .jpeg → .jpg → .png → .webp → .JPEG → …
+   - Final fallback: mytertiaryza-favicon.png → inline MT SVG
+   ============================================================ */
 const APP_BASE_URL = (function () {
   try { return new URL(".", window.location.href).href; }
   catch (e) { return window.location.origin + "/"; }
 })();
 
-function assetUrl(rel) {
-  return APP_BASE_URL + String(rel || "").replace(/^\/+/, "");
+function isAbsoluteUrl(s) {
+  return /^https?:\/\//i.test(s) || /^data:/i.test(s) || /^\/\//.test(s);
 }
+
+function assetUrl(rel) {
+  const r = String(rel || "").trim();
+  if (!r) return "";
+  if (isAbsoluteUrl(r)) return r;
+  // Strip leading slash so we don't double-slash on root
+  return APP_BASE_URL + r.replace(/^\/+/, "");
+}
+
+const FAVICON_URL = assetUrl("mytertiaryza-favicon.png");
+const FALLBACK_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+  '<rect width="64" height="64" rx="14" fill="#16A637"/>' +
+  '<text x="32" y="42" font-family="Arial" font-size="28" font-weight="900" fill="white" text-anchor="middle">MT</text>' +
+  '</svg>'
+);
 
 function candidatesFor(fileName) {
   const raw = String(fileName || "").trim();
-  if (!raw) return [assetUrl("mytertiaryza-favicon.png")];
-  const out = [assetUrl(raw)];
+
+  if (!raw) {
+    return [FAVICON_URL, FALLBACK_SVG];
+  }
+
+  // Admin-uploaded absolute URL — use it directly, fall back to favicon
+  if (isAbsoluteUrl(raw)) {
+    return [raw, FAVICON_URL, FALLBACK_SVG];
+  }
+
+  // Relative filename — build extension variants
+  const out = [];
+  const push = (u) => { if (u && !out.includes(u)) out.push(u); };
+
+  push(assetUrl(raw));
+
   const m = raw.match(/^(.+?)\.([A-Za-z0-9]+)$/);
   if (m) {
     const stem = m[1];
-    ["jpeg","jpg","png","webp","JPEG","JPG","PNG","WEBP"].forEach(ext => {
-      const u = assetUrl(stem + "." + ext);
-      if (!out.includes(u)) out.push(u);
+    ["jpeg", "jpg", "png", "webp", "JPEG", "JPG", "PNG", "WEBP"].forEach(ext => {
+      push(assetUrl(stem + "." + ext));
     });
   } else {
-    ["jpeg","jpg","png"].forEach(ext => out.push(assetUrl(raw + "." + ext)));
+    ["jpeg", "jpg", "png", "webp"].forEach(ext => push(assetUrl(raw + "." + ext)));
   }
-  out.push(assetUrl("mytertiaryza-favicon.png"));
+
+  push(FAVICON_URL);
+  push(FALLBACK_SVG);
   return out;
 }
 
@@ -1720,8 +1758,10 @@ function logoTag(inst, size) {
   const primary = list[0];
   const rest = list.slice(1);
   const alt = (inst.name || "Institution") + " logo";
+
   return '<img class="inst-logo" src="' + escapeHTML(primary) + '" alt="' + escapeHTML(alt) + '"' +
-         ' loading="eager" data-fallbacks="' + escapeHTML(rest.join("|")) + '"' +
+         ' loading="eager" referrerpolicy="no-referrer"' +
+         ' data-fallbacks="' + escapeHTML(rest.join("|")) + '"' +
          ' onerror="(function(el){var l=(el.getAttribute(\'data-fallbacks\')||\'\').split(\'|\').filter(Boolean);if(!l.length){el.onerror=null;return;}var n=l.shift();el.setAttribute(\'data-fallbacks\',l.join(\'|\'));el.src=n;})(this);"' +
          ' style="width:' + size + 'px;height:' + size + 'px;object-fit:contain;">';
 }
@@ -1963,6 +2003,7 @@ function openCampusModal(id) {
     const img = new Image();
     img.alt = inst.name + " Campus";
     img.loading = "lazy";
+    img.referrerPolicy = "no-referrer";
     img.style.cursor = "pointer";
     img.onload = () => { grid.appendChild(img); attachLightbox(img); empty.style.display = "none"; };
     img.onerror = tryNext;
@@ -2176,7 +2217,6 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 </script>
 
-<!-- Firebase Auth: top-bar signed-in state + Sign Out -->
 <script type="module">
   import { auth } from "./firebase-config.js";
   import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
