@@ -1740,7 +1740,6 @@ footer {
       <div class="nav-label">Navigation</div>
       <a href="#directory" class="nav-item active" data-section="directory">
         <i class="fas fa-university"></i> Universities
-        <span class="nav-lock-badge guest-only"><i class="fas fa-lock"></i></span>
       </a>
       <a href="#choose-path" class="nav-item" data-section="choose-path"><i class="fas fa-arrows-split-up-and-left"></i> University vs UoT</a>
       <a href="#nsfas" class="nav-item" data-section="nsfas"><i class="fas fa-hand-holding-dollar"></i> NSFAS &amp; Matric</a>
@@ -1759,7 +1758,6 @@ footer {
         <div class="welcome-hero-content">
           <h1 class="hero-slogan">Your Tertiary Journey <span class="slogan-accent">Begins Here!</span></h1>
 
-          <!-- Horizontal updates strip — user scrolls sideways manually -->
           <div class="updates-strip" aria-label="Latest updates">
             <div class="updates-scroll" id="updatesScroll">
               <!-- Populated by script.js -->
@@ -1779,8 +1777,8 @@ footer {
         </div>
       </section>
 
-      <!-- ANNOUNCEMENTS (signed-in only) -->
-      <section id="announcements" class="feed-card signed-only" style="display:none;">
+      <!-- ANNOUNCEMENTS (visible to everyone) -->
+      <section id="announcements" class="feed-card" style="display:none;">
         <div class="card-header">
           <div class="icon"><i class="fas fa-bullhorn"></i></div>
           <div>
@@ -1791,8 +1789,8 @@ footer {
         <div id="announcementsList"></div>
       </section>
 
-      <!-- DIRECTORY (signed-in only) -->
-      <section id="directory" class="feed-card signed-only">
+      <!-- DIRECTORY — visible to everyone -->
+      <section id="directory" class="feed-card">
         <div class="card-header">
           <div class="icon"><i class="fas fa-university"></i></div>
           <div>
@@ -1988,7 +1986,7 @@ footer {
       </div>
       <div class="widget guest-only">
         <h4><i class="fas fa-lock"></i> Member Access</h4>
-        <p style="margin-bottom:12px;">Sign in to unlock the full directory, campus photos, and application links.</p>
+        <p style="margin-bottom:12px;">Sign in to unlock campus photos and application links.</p>
         <a href="student-login.html" class="btn btn-green" style="width:100%;">
           <i class="fas fa-right-to-bracket"></i> Sign In
         </a>
@@ -2074,7 +2072,7 @@ footer {
   <div class="mobile-drawer-account guest-only" id="drawerGuestCard">
     <div class="acc-label">Guest Mode</div>
     <div class="acc-name">Sign in for full access</div>
-    <div class="acc-email">Unlock the university directory, campus photos &amp; application portals.</div>
+    <div class="acc-email">Unlock campus photos &amp; application portals.</div>
     <div class="acc-actions">
       <a href="student-login.html" class="btn btn-green" style="flex:1;padding:9px 12px;font-size:0.82rem;">
         <i class="fas fa-right-to-bracket"></i> Sign In
@@ -2096,7 +2094,6 @@ footer {
   <nav class="mobile-drawer-nav">
     <button class="mobile-drawer-item" data-target="directory" type="button">
       <i class="fas fa-university"></i> Universities
-      <span class="item-lock guest-only"><i class="fas fa-lock"></i></span>
     </button>
     <button class="mobile-drawer-item" data-target="choose-path" type="button">
       <i class="fas fa-arrows-split-up-and-left"></i> University vs UoT
@@ -2184,10 +2181,7 @@ window.APP_BASE_URL = new URL("./", location.href).href;
   });
 })();
 
-/* ---- HARD LOCK THE PAGE TO THE VIEWPORT WIDTH ----
-   Stops the whole page from sliding left/right when the user
-   swipes. Only elements with their own overflow-x (card grid,
-   updates strip) can scroll horizontally. */
+/* ---- HARD LOCK THE PAGE TO THE VIEWPORT WIDTH ---- */
 (function () {
   function lockWidth() {
     document.documentElement.style.overflowX = "hidden";
@@ -2196,7 +2190,6 @@ window.APP_BASE_URL = new URL("./", location.href).href;
   lockWidth();
   window.addEventListener("resize", lockWidth);
 
-  // Prevent any accidental horizontal drag on the body (touch devices)
   let startX = 0, startY = 0;
   document.addEventListener("touchstart", function (e) {
     if (e.touches.length === 1) {
@@ -2209,14 +2202,10 @@ window.APP_BASE_URL = new URL("./", location.href).href;
     if (e.touches.length !== 1) return;
     const dx = Math.abs(e.touches[0].clientX - startX);
     const dy = Math.abs(e.touches[0].clientY - startY);
-    // If the gesture is mostly horizontal AND the target is not inside a
-    // horizontal-scroll container, cancel it.
     if (dx > dy && dx > 8) {
       const target = e.target;
       const inScroller = target.closest && target.closest(".card-grid, .updates-scroll, .table-wrap, .campus-gallery, .autocomplete-box, .mobile-drawer");
-      if (!inScroller) {
-        e.preventDefault();
-      }
+      if (!inScroller) e.preventDefault();
     }
   }, { passive: false });
 })();
