@@ -3,7 +3,7 @@ import { onAuthStateChanged, signOut }
   from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
   collection, doc, getDoc, getDocs, addDoc, updateDoc, deleteDoc,
-  serverTimestamp
+  setDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 let currentAdmin = null;
@@ -91,14 +91,14 @@ $("adminModal").addEventListener("click", e => { if (e.target === $("adminModal"
 function renderView(view) {
   const titles = {
     dashboard: "Dashboard", universities: "Manage Universities", colleges: "Manage Colleges",
-    courses: "Manage Courses", announcements: "Announcements", featured: "Featured Content",
-    settings: "Website Settings", profile: "Admin Profile"
+    courses: "Manage Courses", announcements: "Announcements", matric: "Matric Results 2026",
+    featured: "Featured Content", settings: "Website Settings", profile: "Admin Profile"
   };
   viewTitle.textContent = titles[view] || "Admin";
   const renderers = {
     dashboard: renderDashboard, universities: () => renderInstitutions("universities"),
     colleges: () => renderInstitutions("colleges"), courses: renderCourses,
-    announcements: renderAnnouncements, featured: renderFeatured,
+    announcements: renderAnnouncements, matric: renderMatric, featured: renderFeatured,
     settings: renderSettings, profile: renderProfile
   };
   (renderers[view] || renderDashboard)();
@@ -440,6 +440,239 @@ async function deleteAnnouncement(id) {
   if (!await confirmDialog("Delete announcement?", "This will remove it from the public site.")) return;
   await deleteDoc(doc(db, "announcements", id));
   toast("Announcement deleted"); await refreshAll(); renderAnnouncements();
+}
+
+// ============================================================
+// MATRIC RESULTS 2026
+// ============================================================
+const MATRIC_PROVINCES = [
+  "Eastern Cape","Free State","Gauteng","KwaZulu-Natal","Limpopo",
+  "Mpumalanga","Northern Cape","North West","Western Cape"
+];
+
+async function getMatricDoc() {
+  const ref = doc(db, "settings", "matric2026");
+  const snap = await getDoc(ref);
+  return snap.exists() ? snap.data() : null;
+}
+
+// FIXED: always writes to the exact document ID `settings/matric2026`.
+// Uses setDoc with merge so it creates the doc on first save (correct ID)
+// and updates it on subsequent saves.
+async function saveMatricDoc(payload) {
+  const ref = doc(db, "settings", "matric2026");
+  const data = { ...payload, lastUpdated: serverTimestamp(), updatedBy: currentAdmin.uid };
+  await setDoc(ref, data, { merge: true });
+}
+
+async function renderMatric() {
+  viewRoot.innerHTML = `<div class="card"><p style="color:var(--gray-500);">Loading Matric Results…</p></div>`;
+
+  let m;
+  try { m = await getMatricDoc(); }
+  catch (err) {
+    viewRoot.innerHTML = `<div class="card"><p style="color:var(--red);">Error loading: ${escapeHTML(err.message)}</p></div>`;
+    return;
+  }
+
+  m = m || {};
+  const isPublished = m.published === true;
+  const national = m.national || {};
+  const provinces = m.provinces || {};
+  const announcements = Array.isArray(m.announcements) ? m.announcements : [];
+  const updates = Array.isArray(m.updates) ? m.updates : [];
+
+  viewRoot.innerHTML = `
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+      <div>
+        <h3 style="margin-bottom:6px;"><i class="fas fa-graduation-cap" style="color:var(--gold-dark);"></i> Matric Results 2026</h3>
+        <p style="color:var(--gray-500);font-size:.82rem;margin:0;">
+          ${isPublished
+            ? `<span class="pill open">Published</span> Live on the public website.`
+            : `<span class="pill notopen">Coming Soon</span> Public site shows a "Coming Soon" card.`}
+        </p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn ${isPublished ? "btn-ghost" : "btn-primary"}" id="togglePublish">
+          <i class="fas fa-${isPublished ? "eye-slash" : "paper-plane"}"></i>
+          ${isPublished ? "Unpublish" : "Publish to Website"}
+        </button>
+        <button class="btn btn-ghost" id="editMatricBtn"><i class="fas fa-pen"></i> Edit Content</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:14px;"><i class="fas fa-chart-simple" style="color:var(--gold-dark);"></i> National Pass Rate</h3>
+      ${national.passRate
+        ? `<div style="display:flex;gap:24px;align-items:center;flex-wrap:wrap;">
+             <div class="stat-card green" style="min-width:160px;margin:0;">
+               <div class="num">${escapeHTML(national.passRate)}${national.passRate && !String(national.passRate).includes("%") ? "%" : ""}</div>
+               <div class="lbl">Pass Rate</div>
+             </div>
+             <div style="font-size:.85rem;color:var(--gray-600);">
+               ${national.totalCandidates ? `<div><strong>Candidates:</strong> ${escapeHTML(national.totalCandidates)}</div>` : ""}
+               ${national.totalPassed ? `<div><strong>Passed:</strong> ${escapeHTML(national.totalPassed)}</div>` : ""}
+               ${national.bachelorPasses ? `<div><strong>Bachelor Passes:</strong> ${escapeHTML(national.bachelorPasses)}</div>` : ""}
+               ${national.year ? `<div><strong>Year:</strong> ${escapeHTML(national.year)}</div>` : ""}
+             </div>
+           </div>`
+        : `<p style="color:var(--gray-500);">No national data yet. Click "Edit Content" to add it.</p>`}
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden;">
+      <div style="padding:18px 20px 0;"><h3><i class="fas fa-map" style="color:var(--gold-dark);"></i> Provincial Statistics</h3></div>
+      <table class="data-table">
+        <thead><tr><th>Province</th><th>Pass Rate</th><th>Candidates</th><th>Bachelor Passes</th></tr></thead>
+        <tbody>
+          ${MATRIC_PROVINCES.map(p => {
+            const row = provinces[p] || {};
+            return `<tr>
+              <td><strong>${escapeHTML(p)}</strong></td>
+              <td>${row.passRate ? escapeHTML(row.passRate) : "—"}</td>
+              <td>${row.candidates ? escapeHTML(row.candidates) : "—"}</td>
+              <td>${row.bachelorPasses ? escapeHTML(row.bachelorPasses) : "—"}</td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:14px;"><i class="fas fa-bullhorn" style="color:var(--gold-dark);"></i> Announcements (${announcements.length})</h3>
+      ${announcements.length === 0
+        ? `<p style="color:var(--gray-500);">No announcements. Add them in "Edit Content".</p>`
+        : announcements.map(a => `
+            <div style="padding:10px 0;border-bottom:1px solid var(--gray-100);">
+              <strong>${escapeHTML(a.title || "")}</strong>
+              ${a.date ? `<span style="font-size:.72rem;color:var(--gray-500);margin-left:8px;">${escapeHTML(a.date)}</span>` : ""}
+              <div style="font-size:.78rem;color:var(--gray-600);margin-top:4px;">${escapeHTML(a.body || "")}</div>
+            </div>`).join("")}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-bottom:14px;"><i class="fas fa-circle-info" style="color:var(--gold-dark);"></i> Important Updates (${updates.length})</h3>
+      ${updates.length === 0
+        ? `<p style="color:var(--gray-500);">No updates yet.</p>`
+        : updates.map(u => `
+            <div style="padding:10px 0;border-bottom:1px solid var(--gray-100);">
+              <strong>${escapeHTML(u.title || "")}</strong>
+              <div style="font-size:.78rem;color:var(--gray-600);margin-top:4px;">${escapeHTML(u.body || "")}</div>
+            </div>`).join("")}
+    </div>
+  `;
+
+  $("togglePublish").addEventListener("click", async () => {
+    const next = !isPublished;
+    if (!await confirmDialog(
+      next ? "Publish Matric Results?" : "Unpublish Matric Results?",
+      next
+        ? "The public website will show the published Matric Results section immediately."
+        : "The public website will revert to the 'Coming Soon' card."
+    )) return;
+    try {
+      await saveMatricDoc({ ...m, published: next });
+      toast(next ? "Published to website" : "Unpublished");
+      renderMatric();
+    } catch (err) { toast("Error: " + err.message); }
+  });
+
+  $("editMatricBtn").addEventListener("click", () => editMatricContent(m));
+}
+
+function editMatricContent(m) {
+  m = m || {};
+  const national = m.national || {};
+  const provinces = m.provinces || {};
+  const announcements = Array.isArray(m.announcements) ? m.announcements : [];
+  const updates = Array.isArray(m.updates) ? m.updates : [];
+
+  openModal(`
+    <h2 style="margin-bottom:16px;">Edit Matric Results 2026</h2>
+    <form id="matricForm" class="form-grid">
+      <div class="field full" style="margin-bottom:4px;">
+        <label style="color:var(--gold-dark);">National Pass Rate</label>
+      </div>
+      <div class="field"><label>Pass Rate (%)</label><input name="natPassRate" value="${escapeAttr(national.passRate || "")}" placeholder="e.g. 82.5" /></div>
+      <div class="field"><label>Year</label><input name="natYear" value="${escapeAttr(national.year || "2026")}" /></div>
+      <div class="field"><label>Total Candidates</label><input name="natCandidates" value="${escapeAttr(national.totalCandidates || "")}" placeholder="e.g. 750 000" /></div>
+      <div class="field"><label>Total Passed</label><input name="natPassed" value="${escapeAttr(national.totalPassed || "")}" /></div>
+      <div class="field full"><label>Bachelor Passes</label><input name="natBachelor" value="${escapeAttr(national.bachelorPasses || "")}" placeholder="e.g. 210 000" /></div>
+
+      <div class="field full" style="margin-top:8px;">
+        <label style="color:var(--gold-dark);">Provincial Statistics</label>
+      </div>
+      ${MATRIC_PROVINCES.map((p, idx) => {
+        const row = provinces[p] || {};
+        return `
+          <div class="field full" style="border:1px solid var(--gray-200);border-radius:8px;padding:12px;">
+            <label style="margin-bottom:8px;">${escapeHTML(p)}</label>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+              <input name="prov_${idx}_passRate" placeholder="Pass rate %" value="${escapeAttr(row.passRate || "")}" />
+              <input name="prov_${idx}_candidates" placeholder="Candidates" value="${escapeAttr(row.candidates || "")}" />
+              <input name="prov_${idx}_bachelorPasses" placeholder="Bachelor passes" value="${escapeAttr(row.bachelorPasses || "")}" />
+            </div>
+          </div>`;
+      }).join("")}
+
+      <div class="field full" style="margin-top:8px;">
+        <label style="color:var(--gold-dark);">Announcements</label>
+        <textarea name="announcementsJson" placeholder='JSON array: [{"title":"Results released","date":"21 January 2026","body":"..."}]' style="font-family:monospace;font-size:.78rem;">${escapeAttr(JSON.stringify(announcements, null, 2))}</textarea>
+        <div class="hint">Must be valid JSON: array of { title, date, body }. Leave as [] if none.</div>
+      </div>
+
+      <div class="field full">
+        <label style="color:var(--gold-dark);">Important Updates</label>
+        <textarea name="updatesJson" placeholder='JSON array: [{"title":"Remark date","body":"..."}]' style="font-family:monospace;font-size:.78rem;">${escapeAttr(JSON.stringify(updates, null, 2))}</textarea>
+        <div class="hint">Array of { title, body }.</div>
+      </div>
+
+      <div class="field full" style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Cancel</button>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-floppy-disk"></i> Save</button>
+      </div>
+    </form>
+  `);
+
+  $("cancelBtn").onclick = closeModal;
+
+  $("matricForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+
+    const provOut = {};
+    MATRIC_PROVINCES.forEach((p, idx) => {
+      provOut[p] = {
+        passRate: fd.get(`prov_${idx}_passRate`) || "",
+        candidates: fd.get(`prov_${idx}_candidates`) || "",
+        bachelorPasses: fd.get(`prov_${idx}_bachelorPasses`) || ""
+      };
+    });
+
+    let annParsed = [], updParsed = [];
+    try { annParsed = JSON.parse(fd.get("announcementsJson") || "[]"); } catch { return toast("Announcements: invalid JSON"); }
+    try { updParsed = JSON.parse(fd.get("updatesJson") || "[]"); } catch { return toast("Updates: invalid JSON"); }
+
+    const payload = {
+      national: {
+        passRate: fd.get("natPassRate") || "",
+        year: fd.get("natYear") || "2026",
+        totalCandidates: fd.get("natCandidates") || "",
+        totalPassed: fd.get("natPassed") || "",
+        bachelorPasses: fd.get("natBachelor") || ""
+      },
+      provinces: provOut,
+      announcements: annParsed,
+      updates: updParsed,
+      published: m.published === true
+    };
+
+    try {
+      await saveMatricDoc(payload);
+      toast("Matric content saved");
+      closeModal();
+      renderMatric();
+    } catch (err) { toast("Error: " + err.message); }
+  });
 }
 
 function renderFeatured() {
