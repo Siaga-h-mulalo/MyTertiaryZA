@@ -67,7 +67,20 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; -ms-touch-action: pan-x pan-y; }
+
+/* ============================================================
+   FIXED APP SHELL — no page-level horizontal movement
+   ============================================================ */
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
+  -ms-touch-action: pan-y;
+}
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--bg-body);
@@ -82,9 +95,12 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
   overflow-x: hidden;
-  touch-action: pan-x pan-y;
-  -ms-touch-action: pan-x pan-y;
+  overscroll-behavior-x: none;
+  touch-action: pan-y;
+  -ms-touch-action: pan-y;
 }
 button, input, select, textarea { font-family: inherit; font-size: 16px; }
 h1, h2, h3, h4 { font-family: 'Merriweather', serif; color: var(--blue-dark); }
@@ -166,7 +182,7 @@ body.is-guest .signed-only { display: none !important; }
 body.is-signed-in .guest-only { display: none !important; }
 
 /* ============================================================
-   WELCOME HERO OVER aplpic.jpeg — SLOGAN + SIDEWAYS NEWS TICKER
+   WELCOME HERO OVER aplpic.jpeg
    ============================================================ */
 .welcome-hero {
   position: relative;
@@ -210,7 +226,6 @@ body.is-signed-in .guest-only { display: none !important; }
   text-align: center;
 }
 
-/* Slogan over image */
 .hero-slogan {
   font-family: 'Merriweather', serif;
   font-weight: 900;
@@ -225,91 +240,72 @@ body.is-signed-in .guest-only { display: none !important; }
   color: var(--green-bright);
 }
 
-/* Sideways News Taper / Ticker */
-.news-ticker-wrap {
+/* ============================================================
+   UPDATES STRIP — manual horizontal scroll, no auto-ticker
+   ============================================================ */
+.updates-strip {
   width: 100%;
   max-width: 560px;
   display: flex;
   align-items: center;
-  gap: 10px;
   background: rgba(15, 23, 42, 0.58);
   backdrop-filter: blur(14px) saturate(160%);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 99px;
-  padding: 6px 8px 6px 10px;
+  padding: 6px 10px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
   overflow: hidden;
 }
-.news-ticker-badge {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: var(--primary-green);
-  color: #fff;
-  font-size: 0.66rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  padding: 4px 10px;
-  border-radius: 99px;
-  white-space: nowrap;
-}
-.news-ticker-badge i { font-size: 0.68rem; }
-
-.news-ticker-viewport {
-  flex: 1;
-  overflow: hidden;
-  position: relative;
-  height: 24px;
-  mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8%, #000 92%, transparent 100%);
-}
-.news-ticker-track {
+.updates-scroll {
   display: flex;
   align-items: center;
-  gap: 28px;
-  white-space: nowrap;
-  width: max-content;
-  height: 100%;
-  animation: tickerScroll 28s linear infinite;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  cursor: grab;
+  user-select: none;
+  width: 100%;
+  padding: 2px 0;
 }
-.news-ticker-wrap:hover .news-ticker-track,
-.news-ticker-wrap:active .news-ticker-track {
-  animation-play-state: paused;
-}
-@keyframes tickerScroll {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-.ticker-item {
+.updates-scroll:active { cursor: grabbing; }
+.updates-scroll::-webkit-scrollbar { display: none; }
+
+.update-chip {
+  flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: rgba(255, 255, 255, 0.94);
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.96);
   font-size: 0.78rem;
   font-weight: 600;
+  white-space: nowrap;
+  scroll-snap-align: start;
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition: background 0.15s ease, transform 0.15s ease;
 }
-.ticker-item:hover { color: var(--green-bright); }
-.ticker-item .dot {
-  width: 6px;
-  height: 6px;
+.update-chip:hover {
+  background: rgba(34, 197, 94, 0.28);
+  border-color: rgba(34, 197, 94, 0.55);
+  transform: translateY(-1px);
+}
+.update-chip .dot {
+  width: 6px; height: 6px;
   border-radius: 50%;
   background: var(--green-bright);
   flex-shrink: 0;
 }
-.ticker-item strong { color: #fff; font-weight: 700; }
-.ticker-item .ticker-tag {
-  font-size: 0.66rem;
-  padding: 1px 7px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.16);
-  color: rgba(255, 255, 255, 0.9);
-  font-weight: 700;
-}
+.update-chip strong { color: #fff; font-weight: 700; }
 
 /* ============================================================
    APP SHELL
@@ -321,6 +317,8 @@ body.is-signed-in .guest-only { display: none !important; }
   display: flex;
   flex-direction: column;
   padding: 0 16px;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 /* ============================================================
@@ -337,6 +335,7 @@ body.is-signed-in .guest-only { display: none !important; }
   box-shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
   margin: 0 -16px;
   padding: 0 16px;
+  width: calc(100% + 32px);
 }
 .top-bar .inner {
   display: flex;
@@ -468,6 +467,7 @@ body.is-signed-in .guest-only { display: none !important; }
   -webkit-backdrop-filter: blur(18px) saturate(160%);
   border-bottom: 1px solid var(--glass-border);
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+  width: calc(100% + 32px);
 }
 .mobile-search-box { position: relative; }
 .mobile-search-box i.search-icon {
@@ -511,6 +511,7 @@ body.is-signed-in .guest-only { display: none !important; }
   margin: 0 auto;
   width: 100%;
   align-items: flex-start;
+  overflow-x: hidden;
 }
 
 .left-sidebar {
@@ -572,6 +573,7 @@ body.is-signed-in .guest-only { display: none !important; }
   display: flex;
   flex-direction: column;
   gap: 22px;
+  overflow-x: hidden;
 }
 
 .feed-card {
@@ -583,6 +585,8 @@ body.is-signed-in .guest-only { display: none !important; }
   padding: 28px;
   box-shadow: var(--glass-shadow);
   scroll-margin-top: 88px;
+  width: 100%;
+  overflow-x: hidden;
 }
 .card-header {
   display: flex;
@@ -719,7 +723,7 @@ body.is-signed-in .guest-only { display: none !important; }
 .filter-item select:focus { border-color: var(--primary-green); box-shadow: 0 0 0 3px rgba(22,166,55,0.18); }
 .result-count { font-size: 0.84rem; font-weight: 600; color: var(--text-secondary); }
 
-.carousel-wrap { position: relative; }
+.carousel-wrap { position: relative; overflow-x: hidden; }
 .carousel-arrows {
   display: flex;
   justify-content: flex-end;
@@ -749,6 +753,7 @@ body.is-signed-in .guest-only { display: none !important; }
 }
 .carousel-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
 
+/* Horizontal card scroller — the ONLY allowed side-to-side movement */
 .card-grid {
   display: flex;
   flex-direction: row;
@@ -761,6 +766,10 @@ body.is-signed-in .guest-only { display: none !important; }
   padding-bottom: 12px;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  width: 100%;
+  max-width: 100%;
 }
 .card-grid::-webkit-scrollbar { display: none; }
 
@@ -1333,6 +1342,8 @@ footer {
   color: var(--text-primary);
   border-radius: var(--radius-lg) var(--radius-lg) 0 0;
   box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.05);
+  width: 100%;
+  overflow-x: hidden;
 }
 .footer-inner {
   max-width: 1440px;
@@ -1560,9 +1571,8 @@ footer {
   .welcome-hero { min-height: 360px; }
   .welcome-hero-content { min-height: 360px; padding: 20px 14px; gap: 16px; }
   .hero-slogan { font-size: 1.35rem; }
-  .news-ticker-wrap { padding: 5px 6px 5px 8px; gap: 8px; }
-  .news-ticker-badge { font-size: 0.6rem; padding: 3px 8px; }
-  .ticker-item { font-size: 0.74rem; }
+  .updates-strip { padding: 5px 8px; }
+  .update-chip { font-size: 0.72rem; padding: 5px 10px; }
 }
 
 @media (max-width: 768px) {
@@ -1570,7 +1580,7 @@ footer {
     padding: 0 12px;
     padding-bottom: calc(82px + env(safe-area-inset-bottom));
   }
-  .top-bar { margin: 0 -12px; padding: 0 12px; }
+  .top-bar { margin: 0 -12px; padding: 0 12px; width: calc(100% + 24px); }
   .top-bar .inner { height: 62px; padding: 0 10px; }
   .logo { font-size: 1.15rem; }
   .user-actions .btn-header-signin { padding: 8px 12px !important; font-size: 0.78rem !important; }
@@ -1578,7 +1588,7 @@ footer {
   .user-actions .btn-header-signout { padding: 8px 10px !important; font-size: 0.78rem !important; }
   .user-actions .btn-header-signout span { display: none; }
 
-  .mobile-search-wrap { display: block; }
+  .mobile-search-wrap { display: block; width: calc(100% + 24px); margin: 0 -12px; }
   .body-layout { padding: 16px 2px 8px; }
   .main-content { gap: 16px; }
   .feed-card { padding: 18px; border-radius: var(--radius-lg); }
@@ -1741,7 +1751,7 @@ footer {
     <!-- MAIN CONTENT -->
     <main class="main-content">
 
-      <!-- GUEST WELCOME HERO — Slogan + Sideways News Taper over aplpic.jpeg -->
+      <!-- GUEST WELCOME HERO -->
       <section id="guestWelcome" class="welcome-hero guest-only" aria-label="Welcome to MyTertiary ZA">
         <img class="welcome-hero-img" src="aplpic.jpeg" alt="MyTertiary ZA Welcome"
              onerror="this.style.display='none';">
@@ -1749,12 +1759,10 @@ footer {
         <div class="welcome-hero-content">
           <h1 class="hero-slogan">Your Tertiary Journey <span class="slogan-accent">Begins Here!</span></h1>
 
-          <div class="news-ticker-wrap" aria-label="Latest updates">
-            <div class="news-ticker-badge"><i class="fas fa-bolt"></i> Updates</div>
-            <div class="news-ticker-viewport">
-              <div class="news-ticker-track" id="welcomeTickerTrack">
-                <!-- Populated dynamically by JS -->
-              </div>
+          <!-- Horizontal updates strip — user scrolls sideways manually -->
+          <div class="updates-strip" aria-label="Latest updates">
+            <div class="updates-scroll" id="updatesScroll">
+              <!-- Populated by script.js -->
             </div>
           </div>
         </div>
@@ -2158,25 +2166,59 @@ footer {
 <script>
 window.APP_BASE_URL = new URL("./", location.href).href;
 
-/* ---- ZOOM LOCK (best-effort; browser menu zoom cannot be blocked) ---- */
+/* ---- ZOOM LOCK ---- */
 (function () {
   ["gesturestart", "gesturechange", "gestureend"].forEach(function (ev) {
     document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
   });
-
   document.addEventListener("touchmove", function (e) {
     if (e.touches && e.touches.length > 1) e.preventDefault();
   }, { passive: false });
-
   document.addEventListener("wheel", function (e) {
     if (e.ctrlKey || e.metaKey) e.preventDefault();
   }, { passive: false });
-
   document.addEventListener("keydown", function (e) {
     if ((e.ctrlKey || e.metaKey) && ["+", "=", "-", "_", "0"].includes(e.key)) {
       e.preventDefault();
     }
   });
+})();
+
+/* ---- HARD LOCK THE PAGE TO THE VIEWPORT WIDTH ----
+   Stops the whole page from sliding left/right when the user
+   swipes. Only elements with their own overflow-x (card grid,
+   updates strip) can scroll horizontally. */
+(function () {
+  function lockWidth() {
+    document.documentElement.style.overflowX = "hidden";
+    document.body.style.overflowX = "hidden";
+  }
+  lockWidth();
+  window.addEventListener("resize", lockWidth);
+
+  // Prevent any accidental horizontal drag on the body (touch devices)
+  let startX = 0, startY = 0;
+  document.addEventListener("touchstart", function (e) {
+    if (e.touches.length === 1) {
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+
+  document.addEventListener("touchmove", function (e) {
+    if (e.touches.length !== 1) return;
+    const dx = Math.abs(e.touches[0].clientX - startX);
+    const dy = Math.abs(e.touches[0].clientY - startY);
+    // If the gesture is mostly horizontal AND the target is not inside a
+    // horizontal-scroll container, cancel it.
+    if (dx > dy && dx > 8) {
+      const target = e.target;
+      const inScroller = target.closest && target.closest(".card-grid, .updates-scroll, .table-wrap, .campus-gallery, .autocomplete-box, .mobile-drawer");
+      if (!inScroller) {
+        e.preventDefault();
+      }
+    }
+  }, { passive: false });
 })();
 
 (function () {
@@ -2202,6 +2244,6 @@ window.APP_BASE_URL = new URL("./", location.href).href;
 })();
 </script>
 
-<script type="module" src="script.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
