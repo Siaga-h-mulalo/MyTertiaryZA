@@ -1,10 +1,6 @@
 // ============================================================
-// MyTertiary ZA — Full script.js
+// MyTertiary ZA — Full script.js (no Firebase, no dependencies)
 // ============================================================
-
-// ---- Firebase imports (for live Matric Results) ----
-import { db } from "./firebase-config.js";
-import { doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 // ---------- INSTITUTIONS DATA ----------
 const STATIC_INSTITUTIONS = [{
@@ -296,23 +292,7 @@ let provinceFilter = "";
 let searchFilter = "";
 
 function getAllInstitutions() {
-  const live = (window.MyTertiaryData?.universities || []).map(u => ({
-    id: u._id || u.id,
-    name: u.name,
-    abbr: u.abbreviation || u.abbr,
-    type: u.type,
-    province: u.province,
-    city: u.city,
-    description: u.description,
-    website: u.websiteUrl || u.website,
-    appUrl: u.applicationUrl || u.appUrl,
-    appOpenDate: u.applicationOpeningDate,
-    appCloseDate: u.applicationClosingDate,
-    appFee: u.applicationFee,
-    status: u.applicationStatus || u.status,
-    logo: u.logo
-  }));
-  return live.length ? live : STATIC_INSTITUTIONS;
+  return STATIC_INSTITUTIONS;
 }
 
 function updateQuickStats() {
@@ -619,7 +599,7 @@ function initSearch() {
         });
     }
 
-    // ---- Mobile search (mirrors top search) ----
+    // Mobile search
     const mobileInput = $("mobileSearch");
     const mobileBox = $("mobileSearchAutocomplete");
     const mobileClear = $("mobileSearchClear");
@@ -777,8 +757,7 @@ function initCarousel() {
 }
 
 // ============================================================
-// ============================================================
-// dziupdate
+// UPDATES STRIP — manual horizontal scroll (no auto-ticker)
 // ============================================================
 function initTicker() {
   const track = $("updatesScroll");
@@ -817,7 +796,7 @@ function initTicker() {
     }
   });
 
-  // Drag-to-scroll (mouse) — touch works natively
+  // Drag-to-scroll on desktop
   let isDown = false, startX = 0, scrollLeft = 0;
   track.addEventListener("mousedown", (e) => {
     isDown = true;
@@ -841,8 +820,6 @@ function initTicker() {
     track.scrollLeft = scrollLeft - walk;
   });
 }
-// ============================================================
-
 
 // ============================================================
 // FILTER / TAB BINDINGS
@@ -911,7 +888,7 @@ function initModals() {
 }
 
 // ============================================================
-// NAVIGATION (sidebar + mobile + drawer + scrollspy)
+// NAVIGATION
 // ============================================================
 function scrollToSection(sectionId) {
   const el = $(sectionId);
@@ -1012,7 +989,7 @@ function initDashboardModal() {
 }
 
 // ============================================================
-// AUTH STATE (keeps body class in sync with storage)
+// AUTH STATE — localStorage only, never blocks content
 // ============================================================
 function initAuthState() {
   function applyAuth() {
@@ -1021,7 +998,7 @@ function initAuthState() {
       signedIn = !!(localStorage.getItem("mytertiary_user") ||
                     localStorage.getItem("user") ||
                     sessionStorage.getItem("mytertiary_user"));
-    } catch (_) { /* storage unavailable */ }
+    } catch (_) {}
 
     if (signedIn) {
       document.body.classList.remove("is-guest");
@@ -1047,7 +1024,7 @@ function initAuthState() {
 }
 
 // ============================================================
-// 2026 MATRIC RESULTS — live from settings/matric2026
+// 2026 MATRIC RESULTS — loaded from /data/matric2026.json
 // ============================================================
 const MATRIC_PROVINCES = [
   "Eastern Cape","Free State","Gauteng","KwaZulu-Natal","Limpopo",
@@ -1109,10 +1086,9 @@ function renderMatricResults(data) {
         <tbody>
           ${MATRIC_PROVINCES.map(p => {
             const r = provs[p] || {};
-            const rate = r.passRate ? escapeHTML(r.passRate) : "—";
             return `<tr>
               <td><strong>${escapeHTML(p)}</strong></td>
-              <td class="rate">${rate}</td>
+              <td class="rate">${r.passRate ? escapeHTML(r.passRate) : "—"}</td>
               <td>${r.candidates ? escapeHTML(r.candidates) : "—"}</td>
               <td>${r.bachelorPasses ? escapeHTML(r.bachelorPasses) : "—"}</td>
             </tr>`;
@@ -1147,18 +1123,12 @@ function initMatricResults() {
 
   renderMatricComingSoon();
 
-  try {
-    const ref = doc(db, "settings", "matric2026");
-    onSnapshot(ref, (snap) => {
-      renderMatricResults(snap.exists() ? snap.data() : null);
-    }, (err) => {
-      console.warn("Matric results listener error:", err);
-      renderMatricComingSoon();
-    });
-  } catch (err) {
-    console.warn("Matric results init error:", err);
-    renderMatricComingSoon();
-  }
+  const url = assetUrl("data/matric2026.json") + "?t=" + Date.now();
+
+  fetch(url, { cache: "no-store" })
+    .then(r => (r.ok ? r.json() : null))
+    .then(data => renderMatricResults(data))
+    .catch(() => renderMatricComingSoon());
 }
 
 // ============================================================
