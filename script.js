@@ -316,7 +316,6 @@ function updateQuickStats() {
   const uniEl = $("statUniversities");
   const techEl = $("statTech");
   const colEl = $("statColleges");
-  // "Universities" counts Universities + Universities of Technology together.
   if (uniEl) uniEl.textContent = all.filter(i => i.type !== "College").length;
   if (techEl) techEl.textContent = all.filter(i => (i.type || "").includes("Technology")).length;
   if (colEl) colEl.textContent = all.filter(i => i.type === "College").length;
@@ -454,8 +453,6 @@ function openDetailModal(id) {
 
 // ============================================================
 // CAMPUS GALLERY MODAL
-// Loads campuses/ABBR.CAMP.JPEG  (e.g. campuses/UCT.CAMP.JPEG)
-// Falls back through common extension casings, then shows empty state.
 // ============================================================
 function openCampusModal(id) {
   const inst = getAllInstitutions().find(i => String(i.id) === String(id));
@@ -801,7 +798,7 @@ function initTicker() {
     </span>
   `).join("");
 
-  track.innerHTML = html + html; // duplicated for seamless loop
+  track.innerHTML = html + html;
 
   track.addEventListener("click", (e) => {
     const item = e.target.closest(".ticker-item");
