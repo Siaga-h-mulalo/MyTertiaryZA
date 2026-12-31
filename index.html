@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>MyTertiary ZA | Your Tertiary Journey Begins Here!</title>
 <link rel="icon" type="image/png" href="mytertiaryza-favicon.png">
 <meta name="description" content="MyTertiary ZA helps South African students find universities, colleges, applications, NSFAS information, matric results, APS guidance and tertiary study opportunities in one place." />
@@ -67,7 +67,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; touch-action: pan-x pan-y; -ms-touch-action: pan-x pan-y; }
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
   background-color: var(--bg-body);
@@ -83,6 +83,8 @@ body {
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   overflow-x: hidden;
+  touch-action: pan-x pan-y;
+  -ms-touch-action: pan-x pan-y;
 }
 button, input, select, textarea { font-family: inherit; font-size: 16px; }
 h1, h2, h3, h4 { font-family: 'Merriweather', serif; color: var(--blue-dark); }
@@ -1556,7 +1558,7 @@ footer {
           <h1 class="hero-slogan">Your Tertiary Journey <span class="slogan-accent">Begins Here!</span></h1>
 
           <div class="news-ticker-wrap" aria-label="Latest updates">
-            <div class="news-ticker-badge"><i class="fas fa-bolt"></i> Updates</div>
+            
             <div class="news-ticker-viewport">
               <div class="news-ticker-track" id="welcomeTickerTrack">
                 <!-- Populated dynamically by JS -->
@@ -1934,6 +1936,27 @@ footer {
 <!-- ============================ MAIN SCRIPT ============================ -->
 <script>
 window.APP_BASE_URL = new URL("./", location.href).href;
+
+/* ---- ZOOM LOCK (best-effort; browser menu zoom cannot be blocked) ---- */
+(function () {
+  ["gesturestart", "gesturechange", "gestureend"].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { e.preventDefault(); }, { passive: false });
+  });
+
+  document.addEventListener("touchmove", function (e) {
+    if (e.touches && e.touches.length > 1) e.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener("wheel", function (e) {
+    if (e.ctrlKey || e.metaKey) e.preventDefault();
+  }, { passive: false });
+
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && ["+", "=", "-", "_", "0"].includes(e.key)) {
+      e.preventDefault();
+    }
+  });
+})();
 
 (function () {
   function dismissSplash() {
