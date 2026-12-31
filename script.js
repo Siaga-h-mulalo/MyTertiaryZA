@@ -2,6 +2,10 @@
 // MyTertiary ZA — Full script.js
 // ============================================================
 
+// ---- Firebase imports (for live Matric Results) ----
+import { db } from "./firebase-config.js";
+import { doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
 // ---------- INSTITUTIONS DATA ----------
 const STATIC_INSTITUTIONS = [{
     id: 1, name: "University of Cape Town", abbr: "UCT", type: "University",
@@ -773,10 +777,11 @@ function initCarousel() {
 }
 
 // ============================================================
-// TICKER
+// ============================================================
+// dziupdate
 // ============================================================
 function initTicker() {
-  const track = $("welcomeTickerTrack");
+  const track = $("updatesScroll");
   if (!track) return;
 
   const items = [
@@ -790,20 +795,17 @@ function initTicker() {
     { tag: "DUT", text: "Applications open April" }
   ];
 
-  const html = items.map(it => `
-    <span class="ticker-item" data-query="${escapeHTML(it.tag)}">
+  track.innerHTML = items.map(it => `
+    <span class="update-chip" data-query="${escapeHTML(it.tag)}">
       <span class="dot"></span>
-      <span class="ticker-tag">${escapeHTML(it.tag)}</span>
-      ${escapeHTML(it.text)}
+      <strong>${escapeHTML(it.tag)}</strong> ${escapeHTML(it.text)}
     </span>
   `).join("");
 
-  track.innerHTML = html + html;
-
   track.addEventListener("click", (e) => {
-    const item = e.target.closest(".ticker-item");
-    if (!item) return;
-    const q = item.dataset.query;
+    const chip = e.target.closest(".update-chip");
+    if (!chip) return;
+    const q = chip.dataset.query;
     const searchInput = $("topSearch");
     if (searchInput) searchInput.value = q;
     searchFilter = q;
@@ -814,7 +816,33 @@ function initTicker() {
       window.scrollTo({ top: y, behavior: "smooth" });
     }
   });
+
+  // Drag-to-scroll (mouse) — touch works natively
+  let isDown = false, startX = 0, scrollLeft = 0;
+  track.addEventListener("mousedown", (e) => {
+    isDown = true;
+    startX = e.pageX - track.offsetLeft;
+    scrollLeft = track.scrollLeft;
+    track.style.cursor = "grabbing";
+  });
+  track.addEventListener("mouseleave", () => {
+    isDown = false;
+    track.style.cursor = "grab";
+  });
+  track.addEventListener("mouseup", () => {
+    isDown = false;
+    track.style.cursor = "grab";
+  });
+  track.addEventListener("mousemove", (e) => {
+    if (!isDown) return;
+    e.preventDefault();
+    const x = e.pageX - track.offsetLeft;
+    const walk = (x - startX) * 1.5;
+    track.scrollLeft = scrollLeft - walk;
+  });
 }
+// ============================================================
+
 
 // ============================================================
 // FILTER / TAB BINDINGS
@@ -1019,6 +1047,121 @@ function initAuthState() {
 }
 
 // ============================================================
+// 2026 MATRIC RESULTS — live from settings/matric2026
+// ============================================================
+const MATRIC_PROVINCES = [
+  "Eastern Cape","Free State","Gauteng","KwaZulu-Natal","Limpopo",
+  "Mpumalanga","Northern Cape","North West","Western Cape"
+];
+
+function renderMatricComingSoon() {
+  const root = $("matricResultsRoot");
+  if (!root) return;
+  root.innerHTML = `
+    <div class="matric-coming-soon">
+      <div class="matric-coming-soon-icon"><i class="fas fa-hourglass-half"></i></div>
+      <h3>Coming Soon</h3>
+      <p>The 2026 Matric Results have not been officially released yet. This section will update automatically as soon as the Department of Basic Education publishes the results.</p>
+    </div>`;
+}
+
+function renderMatricResults(data) {
+  const root = $("matricResultsRoot");
+  if (!root) return;
+
+  if (!data || data.published !== true) {
+    renderMatricComingSoon();
+    return;
+  }
+
+  const nat = data.national || {};
+  const provs = data.provinces || {};
+  const anns = Array.isArray(data.announcements) ? data.announcements : [];
+  const updates = Array.isArray(data.updates) ? data.updates : [];
+
+  const passRate = nat.passRate ? String(nat.passRate) : "—";
+  const passRateDisplay = passRate !== "—" && !passRate.includes("%")
+    ? `${passRate}<small>%</small>` : passRate;
+
+  const facts = [
+    nat.year && { k: "Year", v: nat.year },
+    nat.totalCandidates && { k: "Candidates", v: nat.totalCandidates },
+    nat.totalPassed && { k: "Passed", v: nat.totalPassed },
+    nat.bachelorPasses && { k: "Bachelor Passes", v: nat.bachelorPasses }
+  ].filter(Boolean);
+
+  root.innerHTML = `
+    <div class="matric-hero">
+      <div class="matric-passrate">
+        <div class="num">${passRateDisplay}</div>
+        <div class="lbl">National Pass Rate</div>
+      </div>
+      ${facts.length ? `
+        <div class="matric-facts">
+          ${facts.map(f => `<div class="fact"><span class="k">${escapeHTML(f.k)}</span><span class="v">${escapeHTML(f.v)}</span></div>`).join("")}
+        </div>` : ""}
+    </div>
+
+    <div class="matric-provinces">
+      <h4><i class="fas fa-map"></i> Provincial Statistics</h4>
+      <table>
+        <thead><tr><th>Province</th><th>Pass Rate</th><th>Candidates</th><th>Bachelor Passes</th></tr></thead>
+        <tbody>
+          ${MATRIC_PROVINCES.map(p => {
+            const r = provs[p] || {};
+            const rate = r.passRate ? escapeHTML(r.passRate) : "—";
+            return `<tr>
+              <td><strong>${escapeHTML(p)}</strong></td>
+              <td class="rate">${rate}</td>
+              <td>${r.candidates ? escapeHTML(r.candidates) : "—"}</td>
+              <td>${r.bachelorPasses ? escapeHTML(r.bachelorPasses) : "—"}</td>
+            </tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    </div>
+
+    ${anns.length ? `
+      <div class="matric-announcements">
+        ${anns.map(a => `
+          <div class="matric-ann-card">
+            ${a.date ? `<div class="date">${escapeHTML(a.date)}</div>` : ""}
+            <h5>${escapeHTML(a.title || "")}</h5>
+            <p>${escapeHTML(a.body || "")}</p>
+          </div>`).join("")}
+      </div>` : ""}
+
+    ${updates.length ? `
+      <div class="matric-updates">
+        <h5><i class="fas fa-circle-info"></i> Important Updates</h5>
+        <ul>
+          ${updates.map(u => `<li><strong>${escapeHTML(u.title || "")}</strong>${u.body ? " — " + escapeHTML(u.body) : ""}</li>`).join("")}
+        </ul>
+      </div>` : ""}
+  `;
+}
+
+function initMatricResults() {
+  const root = $("matricResultsRoot");
+  if (!root) return;
+
+  renderMatricComingSoon();
+
+  try {
+    const ref = doc(db, "settings", "matric2026");
+    onSnapshot(ref, (snap) => {
+      renderMatricResults(snap.exists() ? snap.data() : null);
+    }, (err) => {
+      console.warn("Matric results listener error:", err);
+      renderMatricComingSoon();
+    });
+  } catch (err) {
+    console.warn("Matric results init error:", err);
+    renderMatricComingSoon();
+  }
+}
+
+// ============================================================
 // INIT
 // ============================================================
 document.addEventListener("DOMContentLoaded", () => {
@@ -1031,6 +1174,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initNavigation();
   initDashboardModal();
   updateQuickStats();
+  initMatricResults();
 
   window.addEventListener("mytertiary:data-ready", () => {
     renderInstitutions();
