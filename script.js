@@ -233,22 +233,15 @@ function escapeHTML(s) {
     .replace(/'/g, "&#039;");
 }
 
-// Single source of truth for where assets live.
-// index.html sets window.APP_BASE_URL = origin + pathname (without the file).
-// Falls back to origin + "/" if not set.
 function getBaseURL() {
   return window.APP_BASE_URL || (window.location.origin + "/");
 }
 
-// Build the absolute URL for a relative asset (e.g. "uct.jpeg" -> ".../uct.jpeg").
-// Strips any leading slash so we never double-slash.
 function assetUrl(relPath) {
   const clean = String(relPath || "").replace(/^\/+/, "");
   return getBaseURL() + clean;
 }
 
-// Build a list of candidate URLs for a logo file, trying common extensions
-// in case the file on disk uses a different casing than the data says.
 function logoSrcCandidates(fileName) {
   const raw = (fileName || "").trim();
   if (!raw) return [assetUrl(LOGO_FALLBACK)];
@@ -256,7 +249,6 @@ function logoSrcCandidates(fileName) {
   const base = assetUrl(raw);
   const candidates = [base];
 
-  // If no extension or mixed-case extension, try common variants.
   const m = raw.match(/^(.+?)\.([A-Za-z0-9]+)$/);
   if (m) {
     const stem = m[1];
@@ -273,16 +265,10 @@ function logoSrcCandidates(fileName) {
   return candidates;
 }
 
-// Inline <img> for an institution logo with progressive fallbacks.
-// We render with the first candidate and an onerror chain that walks the list.
 function logoTag(inst, size = 48) {
   const candidates = logoSrcCandidates(inst.logo);
   const primary = candidates[0];
   const alt = `${inst.name || "Institution"} logo`;
-
-  // Inline handler: on each error, advance to the next candidate.
-  // We stash the candidate list on the element via a data attribute so the
-  // handler doesn't need to close over the list in the HTML string.
   const chain = candidates.slice(1).map(escapeHTML).join("|");
 
   return `<img class="inst-logo" src="${escapeHTML(primary)}" alt="${escapeHTML(alt)}"
@@ -325,6 +311,17 @@ function getAllInstitutions() {
   return live.length ? live : STATIC_INSTITUTIONS;
 }
 
+function updateQuickStats() {
+  const all = getAllInstitutions();
+  const uniEl = $("statUniversities");
+  const techEl = $("statTech");
+  const colEl = $("statColleges");
+  // "Universities" counts Universities + Universities of Technology together.
+  if (uniEl) uniEl.textContent = all.filter(i => i.type !== "College").length;
+  if (techEl) techEl.textContent = all.filter(i => (i.type || "").includes("Technology")).length;
+  if (colEl) colEl.textContent = all.filter(i => i.type === "College").length;
+}
+
 function renderInstitutions() {
   const grid = $("cardGrid");
   if (!grid) return;
@@ -335,6 +332,8 @@ function renderInstitutions() {
     list = list.filter(i => i.type === "University");
   } else if (activeTab === "tech") {
     list = list.filter(i => (i.type || "").includes("Technology"));
+  } else if (activeTab === "college") {
+    list = list.filter(i => i.type === "College");
   }
 
   if (provinceFilter) {
@@ -353,7 +352,9 @@ function renderInstitutions() {
   if (countEl) countEl.textContent = `${list.length} institution${list.length === 1 ? "" : "s"}`;
 
   if (!list.length) {
-    grid.innerHTML = `<p style="padding:24px;text-align:center;color:var(--gray-500);">No institutions match your filters.</p>`;
+    grid.innerHTML = `<p style="padding:24px;text-align:center;color:var(--text-muted);">No institutions match your filters.</p>`;
+    updateQuickStats();
+    updateCarouselArrows();
     return;
   }
 
@@ -378,7 +379,7 @@ function renderInstitutions() {
             <button class="btn btn-details" style="flex:1;" data-details="${escapeHTML(String(inst.id))}">
               <i class="fas fa-circle-info"></i> Details
             </button>
-            <button class="btn btn-details" style="flex:1; background: var(--gray-100); color: var(--gray-700);" data-campus="${escapeHTML(String(inst.id))}">
+            <button class="btn btn-details" style="flex:1; background: rgba(15,23,42,0.06); color: var(--text-secondary);" data-campus="${escapeHTML(String(inst.id))}">
               <i class="fas fa-camera"></i> View Campus
             </button>
         </div>
@@ -397,6 +398,9 @@ function renderInstitutions() {
   grid.querySelectorAll("[data-campus]").forEach(btn => {
     btn.addEventListener("click", () => openCampusModal(btn.dataset.campus));
   });
+
+  updateQuickStats();
+  updateCarouselArrows();
 }
 
 // ============================================================
@@ -430,7 +434,7 @@ function openDetailModal(id) {
          ${inst.appUrl ? 'target="_blank" rel="noopener noreferrer"' : ""}>
         <i class="fas fa-paper-plane"></i> Apply Now
       </a>
-      <button class="btn btn-details" data-campus="${escapeHTML(String(inst.id))}" style="background: var(--gray-100); color: var(--gray-700);">
+      <button class="btn btn-details" data-campus="${escapeHTML(String(inst.id))}" style="background: rgba(15,23,42,0.06); color: var(--text-secondary);">
         <i class="fas fa-camera"></i> View Campus
       </button>
       <a class="btn btn-details" href="${escapeHTML(inst.website || "#")}"
@@ -458,23 +462,20 @@ function openCampusModal(id) {
   if (!inst) return;
 
   $("campusModalTitle").innerHTML =
-    `<i class="fas fa-images" style="color:var(--gold-dark);"></i> ${escapeHTML(inst.name)} Campus`;
+    `<i class="fas fa-images" style="color:var(--primary-green);"></i> ${escapeHTML(inst.name)} Campus`;
 
   const grid = $("campusGalleryGrid");
   const emptyState = $("campusEmptyState");
   grid.innerHTML = "";
   emptyState.style.display = "none";
 
-  // Build ABBR: "Wits" -> "WITS", "U.K.Z.N" -> "UKZN"
   const abbrRaw = (inst.abbr || inst.abbreviation || "").toString().trim();
   const abbrUpper = abbrRaw.toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-  // Candidate list in priority order.
   const stem = `${abbrUpper}.CAMP`;
   const exts = ["JPEG", "jpeg", "JPG", "jpg", "PNG", "png"];
   const candidates = exts.map(ext => assetUrl(`campuses/${stem}.${ext}`));
 
-  // Lightbox for full-size view
   function attachLightbox(el) {
     el.addEventListener("click", () => {
       const lb = document.createElement("div");
@@ -531,14 +532,11 @@ function initSearch() {
 
     if (!searchInput || !autocompleteBox) return;
 
-    searchInput.addEventListener("input", (e) => {
-        const query = e.target.value.toLowerCase().trim();
+    function buildAutocomplete(query) {
         autocompleteBox.innerHTML = "";
 
         if (!query) {
             autocompleteBox.style.display = "none";
-            searchFilter = "";
-            renderInstitutions();
             return;
         }
 
@@ -553,25 +551,33 @@ function initSearch() {
         }
 
         autocompleteBox.innerHTML = matches.map(inst => `
-            <div style="padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--border-light); display: flex; align-items: center; gap: 12px;"
-                 class="autocomplete-item"
-                 onmouseover="this.style.background='var(--bg-body)'"
-                 onmouseout="this.style.background='transparent'"
-                 onclick="selectSearchResult('${escapeHTML(String(inst.id))}', '${escapeHTML(inst.name)}')">
+            <div class="autocomplete-item"
+                 data-id="${escapeHTML(String(inst.id))}"
+                 data-name="${escapeHTML(inst.name || "")}">
                 ${logoTag(inst, 28)}
                 <div>
-                    <div style="font-weight: 600; font-size: 0.9rem; color: var(--text-main);">${escapeHTML(inst.name)}</div>
+                    <div style="font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">${escapeHTML(inst.name)}</div>
                     <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHTML(inst.abbr)} · ${escapeHTML(inst.province)}</div>
                 </div>
             </div>
         `).join("");
 
         autocompleteBox.style.display = "block";
+    }
+
+    autocompleteBox.addEventListener("click", (e) => {
+        const item = e.target.closest(".autocomplete-item");
+        if (!item) return;
+        selectSearchResult(item.dataset.id, item.dataset.name);
     });
 
-    document.addEventListener("click", (e) => {
-        if (!searchInput.contains(e.target) && !autocompleteBox.contains(e.target)) {
-            autocompleteBox.style.display = "none";
+    searchInput.addEventListener("input", (e) => {
+        const query = e.target.value.toLowerCase().trim();
+        buildAutocomplete(query);
+
+        if (!query) {
+            searchFilter = "";
+            renderInstitutions();
         }
     });
 
@@ -590,15 +596,130 @@ function initSearch() {
             }
         }
     });
+
+    document.addEventListener("click", (e) => {
+        if (!searchInput.contains(e.target) && !autocompleteBox.contains(e.target)) {
+            autocompleteBox.style.display = "none";
+        }
+    });
+
+    const clearBtn = $("topSearchClear");
+    if (clearBtn) {
+        const syncClearBtn = () => {
+            clearBtn.classList.toggle("show", searchInput.value.length > 0);
+        };
+        searchInput.addEventListener("input", syncClearBtn);
+        clearBtn.addEventListener("click", () => {
+            searchInput.value = "";
+            searchFilter = "";
+            autocompleteBox.style.display = "none";
+            syncClearBtn();
+            renderInstitutions();
+        });
+    }
+
+    // ---- Mobile search (mirrors top search) ----
+    const mobileInput = $("mobileSearch");
+    const mobileBox = $("mobileSearchAutocomplete");
+    const mobileClear = $("mobileSearchClear");
+
+    if (mobileInput && mobileBox) {
+        mobileInput.addEventListener("input", (e) => {
+            const query = e.target.value.toLowerCase().trim();
+            mobileBox.innerHTML = "";
+
+            if (mobileClear) mobileClear.classList.toggle("show", e.target.value.length > 0);
+
+            if (!query) {
+                mobileBox.style.display = "none";
+                searchFilter = "";
+                renderInstitutions();
+                return;
+            }
+
+            const matches = getAllInstitutions().filter(inst =>
+                (inst.name || "").toLowerCase().includes(query) ||
+                (inst.abbr || "").toLowerCase().includes(query)
+            ).slice(0, 6);
+
+            if (matches.length === 0) {
+                mobileBox.style.display = "none";
+                return;
+            }
+
+            mobileBox.innerHTML = matches.map(inst => `
+                <div class="autocomplete-item"
+                     data-id="${escapeHTML(String(inst.id))}"
+                     data-name="${escapeHTML(inst.name || "")}">
+                    ${logoTag(inst, 28)}
+                    <div>
+                        <div style="font-weight: 600; font-size: 0.9rem; color: var(--text-primary);">${escapeHTML(inst.name)}</div>
+                        <div style="font-size: 0.75rem; color: var(--text-muted);">${escapeHTML(inst.abbr)} · ${escapeHTML(inst.province)}</div>
+                    </div>
+                </div>
+            `).join("");
+
+            mobileBox.style.display = "block";
+        });
+
+        mobileBox.addEventListener("click", (e) => {
+            const item = e.target.closest(".autocomplete-item");
+            if (!item) return;
+            if (mobileInput) mobileInput.value = item.dataset.name || "";
+            mobileBox.style.display = "none";
+            if (mobileClear) mobileClear.classList.remove("show");
+            selectSearchResult(item.dataset.id, item.dataset.name);
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!mobileInput.contains(e.target) && !mobileBox.contains(e.target)) {
+                mobileBox.style.display = "none";
+            }
+        });
+
+        mobileInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                const firstItem = mobileBox.querySelector(".autocomplete-item");
+                if (firstItem && mobileBox.style.display === "block") {
+                    firstItem.click();
+                } else {
+                    searchFilter = mobileInput.value.trim();
+                    renderInstitutions();
+                    if (directorySection) {
+                        const y = directorySection.getBoundingClientRect().top + window.pageYOffset - 100;
+                        window.scrollTo({ top: y, behavior: "smooth" });
+                    }
+                }
+            }
+        });
+    }
+
+    if (mobileClear && mobileInput) {
+        mobileClear.addEventListener("click", () => {
+            mobileInput.value = "";
+            searchFilter = "";
+            if (mobileBox) mobileBox.style.display = "none";
+            mobileClear.classList.remove("show");
+            renderInstitutions();
+        });
+    }
 }
 
 window.selectSearchResult = function(id, name) {
     const searchInput = $("topSearch");
     const autocompleteBox = $("searchAutocomplete");
+    const mobileInput = $("mobileSearch");
+    const mobileBox = $("mobileSearchAutocomplete");
     const directorySection = $("directory");
 
     if (searchInput) searchInput.value = name;
+    if (mobileInput) mobileInput.value = name;
     if (autocompleteBox) autocompleteBox.style.display = "none";
+    if (mobileBox) mobileBox.style.display = "none";
+
+    $("topSearchClear")?.classList.toggle("show", !!name);
+    $("mobileSearchClear")?.classList.toggle("show", !!name);
 
     searchFilter = name;
     activeTab = "all";
@@ -619,6 +740,86 @@ window.selectSearchResult = function(id, name) {
 };
 
 // ============================================================
+// CAROUSEL ARROWS
+// ============================================================
+function updateCarouselArrows() {
+  const grid = $("cardGrid");
+  const prev = $("carouselPrev");
+  const next = $("carouselNext");
+  if (!grid || !prev || !next) return;
+
+  const maxScroll = grid.scrollWidth - grid.clientWidth;
+  prev.disabled = grid.scrollLeft <= 2;
+  next.disabled = grid.scrollLeft >= maxScroll - 2;
+}
+
+function initCarousel() {
+  const grid = $("cardGrid");
+  const prev = $("carouselPrev");
+  const next = $("carouselNext");
+  if (!grid) return;
+
+  prev?.addEventListener("click", () => {
+    grid.scrollBy({ left: -grid.clientWidth * 0.85, behavior: "smooth" });
+  });
+  next?.addEventListener("click", () => {
+    grid.scrollBy({ left: grid.clientWidth * 0.85, behavior: "smooth" });
+  });
+
+  grid.addEventListener("scroll", () => {
+    window.requestAnimationFrame(updateCarouselArrows);
+  });
+
+  window.addEventListener("resize", updateCarouselArrows);
+
+  updateCarouselArrows();
+}
+
+// ============================================================
+// TICKER
+// ============================================================
+function initTicker() {
+  const track = $("welcomeTickerTrack");
+  if (!track) return;
+
+  const items = [
+    { tag: "NSFAS", text: "Applications open 18 Sep – 31 Oct" },
+    { tag: "UCT", text: "Applications close September 2026" },
+    { tag: "Wits", text: "Applications open March – September" },
+    { tag: "UP", text: "Online applications open April" },
+    { tag: "UJ", text: "Applications close October" },
+    { tag: "UNISA", text: "Applications open August – October" },
+    { tag: "CPUT", text: "Apply online for 2026" },
+    { tag: "DUT", text: "Applications open April" }
+  ];
+
+  const html = items.map(it => `
+    <span class="ticker-item" data-query="${escapeHTML(it.tag)}">
+      <span class="dot"></span>
+      <span class="ticker-tag">${escapeHTML(it.tag)}</span>
+      ${escapeHTML(it.text)}
+    </span>
+  `).join("");
+
+  track.innerHTML = html + html; // duplicated for seamless loop
+
+  track.addEventListener("click", (e) => {
+    const item = e.target.closest(".ticker-item");
+    if (!item) return;
+    const q = item.dataset.query;
+    const searchInput = $("topSearch");
+    if (searchInput) searchInput.value = q;
+    searchFilter = q;
+    renderInstitutions();
+    const dir = $("directory");
+    if (dir) {
+      const y = dir.getBoundingClientRect().top + window.pageYOffset - 100;
+      window.scrollTo({ top: y, behavior: "smooth" });
+    }
+  });
+}
+
+// ============================================================
 // FILTER / TAB BINDINGS
 // ============================================================
 function initDirectory() {
@@ -633,14 +834,19 @@ function initDirectory() {
 
       searchFilter = "";
       if ($("topSearch")) $("topSearch").value = "";
+      if ($("mobileSearch")) $("mobileSearch").value = "";
+      $("topSearchClear")?.classList.remove("show");
+      $("mobileSearchClear")?.classList.remove("show");
 
       renderInstitutions();
+      grid.scrollTo({ left: 0, behavior: "smooth" });
     });
   });
 
   $("provinceFilter")?.addEventListener("change", (e) => {
     provinceFilter = e.target.value;
     renderInstitutions();
+    grid.scrollTo({ left: 0, behavior: "smooth" });
   });
 
   renderInstitutions();
@@ -668,6 +874,14 @@ function initModals() {
   $("developerLink")?.addEventListener("click", (e) => {
     e.preventDefault();
     $("developerModal")?.classList.add("show");
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      ["detailModal", "qualModal", "dashboardModal", "developerModal", "campusModal"].forEach(id => {
+        $(id)?.classList.remove("show");
+      });
+    }
   });
 }
 
@@ -762,7 +976,7 @@ function initDashboardModal() {
     const content = $("dashboardModalContent");
     if (content) {
       content.innerHTML = `
-        <p style="color:var(--gray-600);font-size:0.9rem;margin-bottom:12px;">Sign in to view your personalised dashboard, saved institutions, and application tracking.</p>
+        <p style="color:var(--text-secondary);font-size:0.9rem;margin-bottom:12px;">Sign in to view your personalised dashboard, saved institutions, and application tracking.</p>
         <a href="student-login.html" class="btn btn-apply" style="display:inline-flex;">
           <i class="fas fa-user"></i> Sign In / Register
         </a>
@@ -773,14 +987,53 @@ function initDashboardModal() {
 }
 
 // ============================================================
+// AUTH STATE (keeps body class in sync with storage)
+// ============================================================
+function initAuthState() {
+  function applyAuth() {
+    let signedIn = false;
+    try {
+      signedIn = !!(localStorage.getItem("mytertiary_user") ||
+                    localStorage.getItem("user") ||
+                    sessionStorage.getItem("mytertiary_user"));
+    } catch (_) { /* storage unavailable */ }
+
+    if (signedIn) {
+      document.body.classList.remove("is-guest");
+      document.body.classList.add("is-signed-in");
+    } else {
+      document.body.classList.add("is-guest");
+      document.body.classList.remove("is-signed-in");
+    }
+  }
+
+  applyAuth();
+
+  $("drawerSignOutBtn")?.addEventListener("click", () => {
+    try {
+      localStorage.removeItem("mytertiary_user");
+      localStorage.removeItem("user");
+      sessionStorage.removeItem("mytertiary_user");
+    } catch (_) {}
+    applyAuth();
+  });
+
+  window.addEventListener("storage", applyAuth);
+}
+
+// ============================================================
 // INIT
 // ============================================================
 document.addEventListener("DOMContentLoaded", () => {
+  initAuthState();
   initDirectory();
   initSearch();
+  initTicker();
+  initCarousel();
   initModals();
   initNavigation();
   initDashboardModal();
+  updateQuickStats();
 
   window.addEventListener("mytertiary:data-ready", () => {
     renderInstitutions();
