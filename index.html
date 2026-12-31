@@ -1014,6 +1014,197 @@ tr:last-child td { border-bottom: none; }
 }
 .nsfas-card strong { color: var(--text-primary); }
 
+/* ============================================================
+   2026 MATRIC RESULTS SECTION
+   ============================================================ */
+.matric-coming-soon {
+  text-align: center;
+  padding: 36px 20px;
+  background: linear-gradient(135deg, rgba(22,166,55,0.06) 0%, rgba(29,78,216,0.06) 100%);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+}
+.matric-coming-soon-icon {
+  width: 72px; height: 72px;
+  margin: 0 auto 14px;
+  border-radius: 50%;
+  background: rgba(22,166,55,0.14);
+  color: var(--primary-green);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem;
+  border: 2px solid rgba(22,166,55,0.28);
+}
+.matric-coming-soon h3 {
+  font-family: 'Merriweather', serif;
+  font-size: 1.25rem;
+  color: var(--blue-dark);
+  margin-bottom: 8px;
+}
+.matric-coming-soon p {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  max-width: 520px;
+  margin: 0 auto;
+  line-height: 1.55;
+}
+
+.matric-hero {
+  display: flex;
+  gap: 18px;
+  align-items: stretch;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.matric-passrate {
+  flex: 0 0 200px;
+  background: linear-gradient(135deg, var(--deep-green) 0%, var(--primary-blue) 100%);
+  color: #fff;
+  border-radius: var(--radius-lg);
+  padding: 22px;
+  text-align: center;
+  box-shadow: var(--glass-shadow);
+}
+.matric-passrate .num {
+  font-family: 'Merriweather', serif;
+  font-size: 2.8rem;
+  font-weight: 900;
+  line-height: 1;
+}
+.matric-passrate .num small { font-size: 1.4rem; font-weight: 700; opacity: 0.9; }
+.matric-passrate .lbl {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 800;
+  opacity: 0.92;
+  margin-top: 6px;
+}
+.matric-facts {
+  flex: 1 1 260px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+}
+.matric-facts .fact {
+  display: flex; flex-direction: column;
+  padding: 6px 4px;
+}
+.matric-facts .fact .k {
+  font-size: 0.7rem; text-transform: uppercase;
+  letter-spacing: 0.05em; color: var(--text-light);
+  font-weight: 800;
+}
+.matric-facts .fact .v {
+  font-size: 0.95rem; font-weight: 700; color: var(--blue-dark);
+  margin-top: 2px;
+}
+
+.matric-provinces {
+  background: rgba(255,255,255,0.55);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+.matric-provinces h4 {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--deep-green);
+  padding: 12px 16px;
+  background: rgba(22,166,55,0.10);
+  border-bottom: 1px solid var(--border);
+  margin: 0;
+}
+.matric-provinces table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+.matric-provinces th {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  background: rgba(255,255,255,0.4);
+  border-bottom: 1px solid var(--border);
+  font-weight: 800;
+}
+.matric-provinces td {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-light);
+  color: var(--text-secondary);
+}
+.matric-provinces tr:last-child td { border-bottom: none; }
+.matric-provinces td.rate { font-weight: 800; color: var(--deep-green); }
+
+.matric-announcements {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.matric-ann-card {
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: var(--glass-shadow);
+}
+.matric-ann-card .date {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--primary-green);
+  margin-bottom: 6px;
+}
+.matric-ann-card h5 {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--blue-dark);
+  margin-bottom: 6px;
+}
+.matric-ann-card p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.matric-updates {
+  background: rgba(22,166,55,0.06);
+  border-left: 4px solid var(--primary-green);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-bottom: 18px;
+}
+.matric-updates h5 {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: var(--deep-green);
+  margin-bottom: 8px;
+}
+.matric-updates ul { list-style: none; padding: 0; margin: 0; }
+.matric-updates li {
+  padding: 6px 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  border-bottom: 1px dashed rgba(22,166,55,0.25);
+}
+.matric-updates li:last-child { border-bottom: none; }
+.matric-updates li strong { color: var(--blue-dark); }
+
+@media (max-width: 600px) {
+  .matric-facts { grid-template-columns: 1fr 1fr; }
+  .matric-passrate { flex: 1 1 100%; }
+  .matric-provinces table { font-size: 0.76rem; }
+  .matric-provinces th, .matric-provinces td { padding: 8px 10px; }
+}
+
 .modal {
   position: fixed;
   inset: 0;
@@ -1543,6 +1734,7 @@ footer {
       </a>
       <a href="#choose-path" class="nav-item" data-section="choose-path"><i class="fas fa-arrows-split-up-and-left"></i> University vs UoT</a>
       <a href="#nsfas" class="nav-item" data-section="nsfas"><i class="fas fa-hand-holding-dollar"></i> NSFAS &amp; Matric</a>
+      <a href="#matric-results" class="nav-item" data-section="matric-results"><i class="fas fa-graduation-cap"></i> Matric 2026</a>
       <a href="#about" class="nav-item" data-section="about"><i class="fas fa-info-circle"></i> About</a>
     </nav>
 
@@ -1558,7 +1750,7 @@ footer {
           <h1 class="hero-slogan">Your Tertiary Journey <span class="slogan-accent">Begins Here!</span></h1>
 
           <div class="news-ticker-wrap" aria-label="Latest updates">
-            
+            <div class="news-ticker-badge"><i class="fas fa-bolt"></i> Updates</div>
             <div class="news-ticker-viewport">
               <div class="news-ticker-track" id="welcomeTickerTrack">
                 <!-- Populated dynamically by JS -->
@@ -1717,6 +1909,30 @@ footer {
         </div>
       </section>
 
+      <!-- 2026 MATRIC RESULTS -->
+      <section id="matric-results" class="feed-card">
+        <div class="card-header">
+          <div class="icon"><i class="fas fa-graduation-cap"></i></div>
+          <div>
+            <h2>2026 Matric Results</h2>
+            <p>National and provincial results, updates and important announcements.</p>
+          </div>
+        </div>
+
+        <div id="matricResultsRoot">
+          <div class="matric-coming-soon">
+            <div class="matric-coming-soon-icon"><i class="fas fa-hourglass-half"></i></div>
+            <h3>Coming Soon</h3>
+            <p>The 2026 Matric Results have not been officially released yet. This section will update automatically as soon as the Department of Basic Education publishes the results.</p>
+          </div>
+        </div>
+
+        <div class="notice">
+          <i class="fas fa-circle-info"></i>
+          Results are issued by the Department of Basic Education. Always verify your results directly with the DBE or your school.
+        </div>
+      </section>
+
       <!-- ABOUT -->
       <section id="about" class="feed-card">
         <div class="card-header">
@@ -1779,6 +1995,7 @@ footer {
           <a href="#directory" style="padding:4px 0;font-size:0.82rem;"><i class="fas fa-university" style="color:var(--primary-green);"></i> Universities</a>
           <a href="#choose-path" style="padding:4px 0;font-size:0.82rem;"><i class="fas fa-arrows-split-up-and-left" style="color:var(--primary-green);"></i> University vs UoT</a>
           <a href="#nsfas" style="padding:4px 0;font-size:0.82rem;"><i class="fas fa-hand-holding-dollar" style="color:var(--primary-green);"></i> NSFAS &amp; Matric</a>
+          <a href="#matric-results" style="padding:4px 0;font-size:0.82rem;"><i class="fas fa-graduation-cap" style="color:var(--primary-green);"></i> Matric 2026</a>
           <a href="#about" style="padding:4px 0;font-size:0.82rem;"><i class="fas fa-info-circle" style="color:var(--primary-green);"></i> About</a>
         </div>
       </div>
@@ -1797,6 +2014,7 @@ footer {
         <a href="#directory"><i class="fas fa-university"></i> Universities</a>
         <a href="#choose-path"><i class="fas fa-arrows-split-up-and-left"></i> vs UoT</a>
         <a href="#nsfas"><i class="fas fa-hand-holding-dollar"></i> NSFAS</a>
+        <a href="#matric-results"><i class="fas fa-graduation-cap"></i> Matric 2026</a>
         <a href="#about"><i class="fas fa-info-circle"></i> About</a>
       </div>
     </div>
@@ -1877,6 +2095,9 @@ footer {
     </button>
     <button class="mobile-drawer-item" data-target="nsfas" type="button">
       <i class="fas fa-hand-holding-dollar"></i> NSFAS &amp; Matric
+    </button>
+    <button class="mobile-drawer-item" data-target="matric-results" type="button">
+      <i class="fas fa-graduation-cap"></i> Matric 2026
     </button>
     <button class="mobile-drawer-item" data-target="about" type="button">
       <i class="fas fa-info-circle"></i> About MyTertiary ZA
@@ -1981,6 +2202,6 @@ window.APP_BASE_URL = new URL("./", location.href).href;
 })();
 </script>
 
-<script src="script.js"></script>
+<script type="module" src="script.js"></script>
 </body>
 </html>
